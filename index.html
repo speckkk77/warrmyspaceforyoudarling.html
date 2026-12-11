@@ -149,13 +149,18 @@
     </div>
   </div>
 
-  <!-- Owner login -->
+  <!-- Owner login (Supabase Auth) -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-box" style="max-width:380px;">
       <h3 class="sub">دخول المالكة</h3>
       <div class="field" style="margin-bottom:14px;">
-        <label>رمز المرور</label>
-        <input type="password" id="ownerPassInput" placeholder="أدخلي رمز المرور" onkeydown="if(event.key==='Enter') verifyOwnerPass()" />
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="ownerEmailInput" placeholder="owner@example.com" autocomplete="email" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>كلمة المرور</label>
+        <input type="password" id="ownerPassInput" placeholder="أدخلي كلمة المرور" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter') verifyOwnerPass()" />
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="btn secondary" onclick="closeModal('loginModal')">إلغاء</button>
@@ -164,11 +169,16 @@
     </div>
   </div>
 
+  <!-- Supabase JS client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
     const $ = id => document.getElementById(id);
 
-    // ضعي هنا رمز المالكة الذي تختارينه أنتِ (لا تشاركيه مع أحد)
-    const OWNER_PASS_DEFAULT = "CHANGE_ME";
+    /* ---------- Supabase ---------- */
+    const SUPABASE_URL = "https://sjbcptanbdmvarhfwmfp.supabase.co";
+    const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY"; // المفتاح العام فقط، لا تضعي service_role أبداً
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const TYPES = ["مانجا", "مانهوا", "كوميك"];
     const STATUSES = ["مستمرة", "مكتملة"];
@@ -176,7 +186,6 @@
       settings: "manhwa_empire_settings",
       db: "manhwa_empire_db",
       theme: "manhwa_empire_theme",
-      ownerPass: "manhwa_owner_pass",
       user: "manhwa_empire_user",
       history: "manhwa_empire_history",
       follows: "manhwa_empire_follows"
@@ -258,6 +267,11 @@
     }
     function saveData(db) { return writeJSON(KEYS.db, db); }
 
+    // مرحلة لاحقة: جلب المانهوات والفصول من جداول Supabase
+    async function refreshData() {
+      return loadData();
+    }
+
     function loadSettings() { return { ...DEFAULT_SETTINGS, ...readJSON(KEYS.settings, {}) }; }
     function saveSettings(s) { writeJSON(KEYS.settings, s); applySettings(s); }
     function applySettings(s) {
@@ -266,8 +280,6 @@
       document.documentElement.style.setProperty("--font-ar", `'${s.fontAr}'`);
       document.documentElement.style.setProperty("--font-en", `'${s.fontEn}'`);
     }
-
-    function loadOwnerPass() { return localStorage.getItem(KEYS.ownerPass) || OWNER_PASS_DEFAULT; }
 
     function setTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
@@ -462,7 +474,18 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /* ---------- Owner auth ---------- */
+    /* ---------- Owner auth (Supabase) ---------- */
+    function setOwnerUI(on) {
+      isOwner = on;
+      $("ownerBtn").textContent = on ? "إدارة الموقع" : "لوحة المالكة";
+    }
+
+    async function initAuth() {
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+      setOwnerUI(user?.app_metadata?.role === "owner");
+    }
+
     function openOwnerAccess() {
       if (isOwner) {
         currentView = { page: "admin", manhwaId: null, chapterIndex: null };
@@ -470,39 +493,60 @@
         return;
       }
       openModal("loginModal");
-      setTimeout(() => $("ownerPassInput").focus(), 50);
+      setTimeout(() => $("ownerEmailInput").focus(), 50);
     }
 
-    function verifyOwnerPass() {
-      if ($("ownerPassInput").value === loadOwnerPass()) {
-        isOwner = true;
-        $("ownerBtn").textContent = "إدارة الموقع (مالك)";
-        $("ownerPassInput").value = "";
-        closeModal("loginModal");
-        currentView = { page: "admin", manhwaId: null, chapterIndex: null };
-        render();
-      } else {
-        alert("رمز المرور غير صحيح.");
+    async function verifyOwnerPass() {
+      const email = $("ownerEmailInput").value.trim();
+      const password = $("ownerPassInput").value;
+
+      if (!email || !password) {
+        return alert("أدخلي البريد وكلمة المرور.");
       }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) return alert("فشل الدخول: " + error.message);
+
+      if (data.user?.app_metadata?.role !== "owner") {
+        await supabase.auth.signOut();
+        return alert("الحساب لا يملك صلاحية المالكة.");
+      }
+
+      $("ownerPassInput").value = "";
+      setOwnerUI(true);
+      closeModal("loginModal");
+
+      await refreshData();
+
+      currentView = { page: "admin", manhwaId: null, chapterIndex: null };
+      render();
     }
 
-    function logoutOwner() {
-      isOwner = false;
-      $("ownerBtn").textContent = "لوحة المالك";
+    async function logoutOwner() {
+      await supabase.auth.signOut();
+      setOwnerUI(false);
       goHome();
     }
 
-    function changeOwnerPass(e) {
+    async function changeOwnerPass(e) {
       e.preventDefault();
-      const cur = $("curPass").value;
-      const next = $("newPass").value.trim();
-      const next2 = $("newPass2").value.trim();
-      if (cur !== loadOwnerPass()) return alert("الرمز الحالي غير صحيح.");
-      if (next.length < 4) return alert("الرمز الجديد لا يقل عن 4 أحرف أو أرقام.");
-      if (next !== next2) return alert("الرمز الجديد وتأكيده غير متطابقين.");
-      localStorage.setItem(KEYS.ownerPass, next);
+
+      const next = $("newPass").value;
+      const confirmPass = $("newPass2").value;
+
+      if (next.length < 8) return alert("كلمة المرور 8 أحرف على الأقل.");
+      if (next !== confirmPass) return alert("كلمتا المرور غير متطابقتين.");
+
+      const { error } = await supabase.auth.updateUser({ password: next });
+
+      if (error) return alert(error.message);
+
       e.target.reset();
-      alert("تم تغيير رمز دخول المالك بنجاح!");
+      alert("تم تغيير كلمة المرور.");
     }
 
     /* ---------- Search & filters ---------- */
@@ -535,17 +579,17 @@
     });
 
     /* ---------- Public pages ---------- */
-function cardHTML(m) {
-  return `
-    <div class="manhwa-card" onclick="openManhwa('${m.id}')">
-      <img src="${m.cover}" alt="${esc(m.titleAr)}" />
-      <div class="manhwa-card-body">
-        <div class="manhwa-card-title">${esc(m.titleAr)}</div>
-        <div class="manhwa-card-en en-font">${esc(m.titleEn)}</div>
-        <div class="manhwa-card-sub">${esc(m.type)} • ${esc(m.status)} • ${m.chapters.length} فصل</div>
-      </div>
-    </div>`;
-}
+    function cardHTML(m) {
+      return `
+        <div class="manhwa-card" onclick="openManhwa('${m.id}')">
+          <img src="${m.cover}" alt="${esc(m.titleAr)}" />
+          <div class="manhwa-card-body">
+            <div class="manhwa-card-title">${esc(m.titleAr)}</div>
+            <div class="manhwa-card-en en-font">${esc(m.titleEn)}</div>
+            <div class="manhwa-card-sub">${esc(m.type)} • ${esc(m.status)} • ${m.chapters.length} فصل</div>
+          </div>
+        </div>`;
+    }
 
     function renderHome() {
       $("app").innerHTML = `
@@ -819,12 +863,11 @@ function cardHTML(m) {
         </div>
 
         <div class="admin-card">
-          <h3 class="sub">7. تغيير رمز دخول المالكة</h3>
+          <h3 class="sub">7. تغيير كلمة مرور المالكة</h3>
           <form onsubmit="changeOwnerPass(event)" class="form-grid">
-            <div class="field"><label>الرمز الحالي</label><input type="password" id="curPass" required /></div>
-            <div class="field"><label>الرمز الجديد (4 أحرف أو أرقام)</label><input type="password" id="newPass" required minlength="4" /></div>
-            <div class="field"><label>تأكيد الرمز الجديد</label><input type="password" id="newPass2" required minlength="4" /></div>
-            <div style="grid-column:1/-1;"><button class="btn" type="submit">تغيير الرمز</button></div>
+            <div class="field"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input type="password" id="newPass" required minlength="8" autocomplete="new-password" /></div>
+            <div class="field"><label>تأكيد كلمة المرور الجديدة</label><input type="password" id="newPass2" required minlength="8" autocomplete="new-password" /></div>
+            <div style="grid-column:1/-1;"><button class="btn" type="submit">تغيير كلمة المرور</button></div>
           </form>
         </div>`;
     }
@@ -950,7 +993,10 @@ function cardHTML(m) {
     /* ---------- Init ---------- */
     setTheme(localStorage.getItem(KEYS.theme) || "neutral");
     applySettings(loadSettings());
-    render();
-  </script>https://github.com/speckkk77/warrmyspaceforyoudarling.html.git
+    (async () => {
+      await initAuth();
+      render();
+    })();
+  </script>
 </body>
 </html>
