@@ -178,7 +178,13 @@
     /* ---------- Supabase ---------- */
     const SUPABASE_URL = "https://sjbcptanbdmvarhfwmfp.supabase.co";
     const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY"; // ضعي هنا المفتاح sb_publishable_... فقط
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let sb = null;
+    try {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } catch (e) {
+      console.error("تعذر تهيئة Supabase:", e);
+    }
 
     const TYPES = ["مانجا", "مانهوا", "كوميك"];
     const STATUSES = ["مستمرة", "مكتملة"];
@@ -192,7 +198,7 @@
     };
     const DEFAULT_SETTINGS = { siteName: "مكتبة المانهوا", fontAr: "Cairo", fontEn: "Poppins" };
     const DEFAULT_DATA = {
-      categories: ["رومانسي", "اكشن", "دراما", "شريحة من الحياة", "كوميدي", "تاريخي","العودة بالزمن","مدرسي", "خيال"],
+      categories: ["رومانسي", "اكشن", "دراما", "شريحة من الحياة", "كوميدي", "تاريخي", "العودة بالزمن", "مدرسي", "خيال"],
       manhwas: [{
         id: "m1", titleAr: "امدحوني", titleEn: "Nerd Project", type: "مانهوا",
         genres: ["رومانسي", "شريحة من الحياة", "BL"], status: "مستمرة",
@@ -423,4 +429,581 @@
       $("profileContent").innerHTML = `
         <h3 class="sub">أهلاً، ${esc(user.name)}</h3>
         <div class="tabs">
-          ${tabs.map(([k, l]) => `
+          ${tabs.map(([k, l]) => `<button class="tab ${profileTab === k ? "active" : ""}" onclick="setProfileTab('${k}')">${l}</button>`).join("")}
+        </div>
+        ${body}
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+          <button class="btn secondary" onclick="changeVisitorName()">تغيير الاسم</button>
+          <button class="btn danger" onclick="clearMyData()">مسح بياناتي</button>
+        </div>`;
+    }
+
+    function changeVisitorName() {
+      writeJSON(KEYS.user, { name: "" });
+      updateProfileBtn();
+      renderProfile();
+    }
+
+    /* ---------- Navigation ---------- */
+    function render() {
+      const v = currentView.page;
+      if (v === "home") renderHome();
+      else if (v === "manhwa") renderManhwa();
+      else if (v === "reader") renderReader();
+      else if (v === "admin") isOwner ? renderAdmin() : goHome();
+      updateProfileBtn();
+    }
+
+    function goHome() {
+      currentView = { page: "home", manhwaId: null, chapterIndex: null };
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openManhwa(id) {
+      const db = loadData();
+      if (!db.manhwas.find(x => x.id === id)) return goHome();
+      currentView = { page: "manhwa", manhwaId: id, chapterIndex: null };
+      markSeen(id);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openChapter(manhwaId, idx) {
+      const db = loadData();
+      const m = db.manhwas.find(x => x.id === manhwaId);
+      if (!m || !m.chapters[idx]) return;
+      recordHistory(m, idx);
+      currentView = { page: "reader", manhwaId, chapterIndex: idx };
+      slideIndex = 0;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ---------- Owner auth (Supabase) ---------- */
+    function setOwnerUI(on) {
+      isOwner = on;
+      $("ownerBtn").textContent = on ? "إدارة الموقع" : "لوحة المالكة";
+    }
+
+    async function initAuth() {
+      if (!sb) return;
+      const { data } = await sb.auth.getSession();
+      const user = data?.session?.user;
+      setOwnerUI(user?.app_metadata?.role === "owner");
+    }
+
+    function openOwnerAccess() {
+      if (isOwner) {
+        currentView = { page: "admin", manhwaId: null, chapterIndex: null };
+        render();
+        return;
+      }
+      openModal("loginModal");
+      setTimeout(() => $("ownerEmailInput").focus(), 50);
+    }
+
+    async function verifyOwnerPass() {
+      if (!sb) return alert("تعذّر الاتصال بالخادم. تأكدي من السطر SUPABASE_KEY.");
+
+      const email = $("ownerEmailInput").value.trim();
+      const password = $("ownerPassInput").value;
+
+      if (!email || !password) {
+        return alert("أدخلي البريد وكلمة المرور.");
+      }
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+      if (error) return alert("فشل الدخول: " + error.message);
+
+      if (data.user?.app_metadata?.role !== "owner") {
+        await sb.auth.signOut();
+        return alert("الحساب لا يملك صلاحية المالكة.");
+      }
+
+      $("ownerPassInput").value = "";
+      setOwnerUI(true);
+      closeModal("loginModal");
+
+      await refreshData();
+
+      currentView = { page: "admin", manhwaId: null, chapterIndex: null };
+      render();
+    }
+
+    async function logoutOwner() {
+      if (sb) await sb.auth.signOut();
+      setOwnerUI(false);
+      goHome();
+    }
+
+    async function changeOwnerPass(e) {
+      e.preventDefault();
+
+      const next = $("newPass").value;
+      const confirmPass = $("newPass2").value;
+
+      if (next.length < 8) return alert("كلمة المرور 8 أحرف على الأقل.");
+      if (next !== confirmPass) return alert("كلمتا المرور غير متطابقتين.");
+      if (!sb) return alert("تعذّر الاتصال بالخادم.");
+
+      const { error } = await sb.auth.updateUser({ password: next });
+
+      if (error) return alert(error.message);
+
+      e.target.reset();
+      alert("تم تغيير كلمة المرور.");
+    }
+
+    /* ---------- Search & filters ---------- */
+    function matchesFilter(m) {
+      const q = filters.search.trim().toLowerCase();
+      if (q && !(m.titleAr.toLowerCase().includes(q) || (m.titleEn || "").toLowerCase().includes(q))) return false;
+      if (filters.type && m.type !== filters.type) return false;
+      if (filters.status && m.status !== filters.status) return false;
+      if (filters.cat && !m.genres.includes(filters.cat)) return false;
+      return true;
+    }
+
+    // نقرات الفلاتر والتصنيفات والمسح
+    document.addEventListener("click", e => {
+      const el = e.target.closest("[data-filter-key]");
+      if (el) {
+        const key = el.dataset.filterKey, val = el.dataset.filterVal;
+        if (currentView.page !== "home") {
+          filters = { search: "", type: "", status: "", cat: "" };
+          filters[key] = val;
+          return goHome();
+        }
+        filters[key] = filters[key] === val ? "" : val;
+        return renderResults();
+      }
+      if (e.target.closest("[data-clear]")) {
+        filters = { search: "", type: "", status: "", cat: "" };
+        render();
+      }
+    });
+
+    /* ---------- Public pages ---------- */
+    function cardHTML(m) {
+      return `
+        <div class="manhwa-card" onclick="openManhwa('${m.id}')">
+          <img src="${m.cover}" alt="${esc(m.titleAr)}" />
+          <div class="manhwa-card-body">
+            <div class="manhwa-card-title">${esc(m.titleAr)}</div>
+            <div class="manhwa-card-en en-font">${esc(m.titleEn)}</div>
+            <div class="manhwa-card-sub">${esc(m.type)} • ${esc(m.status)} • ${m.chapters.length} فصل</div>
+          </div>
+        </div>`;
+    }
+
+    function renderHome() {
+      $("app").innerHTML = `
+        <h2 class="section-title">البحث عن المانهوا</h2>
+        <input id="searchInput" class="search-input" placeholder="ابحث بالاسم العربي أو الإنجليزي..."
+               value="${esc(filters.search)}" oninput="filters.search=this.value; renderResults();" />
+        <div id="filterArea"></div>
+        <div id="resultsArea"></div>
+        <h2 class="section-title">أحدث الفصول المضافة</h2>
+        <div id="latestArea"></div>`;
+      renderResults();
+      renderLatest();
+    }
+
+    function renderResults() {
+      const db = loadData();
+      const chip = (key, val, label) =>
+        `<button class="chip ${filters[key] === val ? "active" : ""}" data-filter-key="${key}" data-filter-val="${esc(val)}">${esc(label)}</button>`;
+      const hasFilter = Object.values(filters).some(Boolean);
+
+      $("filterArea").innerHTML = `
+        <div class="filter-panel">
+          <div class="filter-row"><span class="filter-label">النوع</span>${TYPES.map(t => chip("type", t, t)).join("")}</div>
+          <div class="filter-row"><span class="filter-label">الحالة</span>${STATUSES.map(s => chip("status", s, s)).join("")}</div>
+          <div class="filter-row"><span class="filter-label">التصنيفات</span>
+            ${db.categories.length ? db.categories.map(c => chip("cat", c, c)).join("") : '<span class="muted">لا توجد تصنيفات</span>'}
+          </div>
+          ${hasFilter ? `<div><button class="btn secondary" data-clear="1">مسح كل الفلاتر</button></div>` : ""}
+        </div>`;
+
+      const list = db.manhwas.filter(matchesFilter);
+      $("resultsArea").innerHTML = list.length
+        ? `<p class="result-count">عدد النتائج: ${list.length}</p><div class="manhwa-grid">${list.map(cardHTML).join("")}</div>`
+        : `<p class="empty">ما لقينا مانهوا تطابق البحث أو الفلاتر.</p>`;
+    }
+
+    function renderLatest() {
+      const db = loadData();
+      const latest = [];
+      db.manhwas.forEach(m => m.chapters.forEach((ch, idx) => latest.push({ m, ch, idx })));
+      latest.reverse();
+      $("latestArea").innerHTML = latest.length
+        ? `<div class="latest-grid">${latest.map(({ m, ch, idx }) => `
+            <div class="latest-card" onclick="openChapter('${m.id}', ${idx})">
+              <div>
+                <div style="font-weight:700; font-size:.92rem;">${esc(m.titleAr)} — ${esc(ch.title)}</div>
+                <div class="en-font" style="font-size:.78rem; color:var(--muted);">${esc(m.titleEn)}</div>
+              </div>
+              <span class="badge">اقرأ</span>
+            </div>`).join("")}</div>`
+        : `<p class="empty">لا توجد فصول بعد.</p>`;
+    }
+
+    function renderManhwa() {
+      const db = loadData();
+      const m = db.manhwas.find(x => x.id === currentView.manhwaId);
+      if (!m) return goHome();
+      const following = !!loadFollows()[m.id];
+
+      $("app").innerHTML = `
+        <div style="margin-bottom:14px;">
+          <button class="btn secondary" onclick="goHome()">← العودة إلى المانهوات</button>
+        </div>
+        <div class="details-box">
+          <img class="details-cover" src="${m.cover}" alt="${esc(m.titleAr)}" />
+          <div class="details-info">
+            <h1>${esc(m.titleAr)}</h1>
+            <div class="en-font" style="color:var(--muted); margin-bottom:12px;">${esc(m.titleEn)}</div>
+            <div class="meta-tags">
+              <span class="tag">${esc(m.type)}</span>
+              <span class="tag">${esc(m.status)}</span>
+              <span class="tag">عدد الفصول: ${m.chapters.length}</span>
+            </div>
+            <div class="meta-tags">
+              ${m.genres.map(g => `<button class="tag" data-filter-key="cat" data-filter-val="${esc(g)}">${esc(g)}</button>`).join("")}
+            </div>
+            <div style="margin-bottom:12px;">
+              <button class="btn ${following ? "secondary" : ""}" onclick="toggleFollow('${m.id}')">
+                ${following ? "إلغاء المتابعة" : "متابعة المانهوا"}
+              </button>
+            </div>
+            <p class="story-text">${esc(m.story)}</p>
+          </div>
+        </div>
+        <div class="chapters-panel">
+          <h3 class="section-title">قائمة الفصول (من الأول إلى الأخير)</h3>
+          ${m.chapters.length ? m.chapters.map((ch, i) => `
+            <div class="chapter-item" onclick="openChapter('${m.id}', ${i})">
+              <span style="font-weight:700;">${esc(ch.title)}</span>
+              <span class="badge">قراءة الفصل</span>
+            </div>`).join("") : `<p class="empty">لا توجد فصول مضافة بعد.</p>`}
+        </div>`;
+    }
+
+    function renderReader() {
+      const db = loadData();
+      const m = db.manhwas.find(x => x.id === currentView.manhwaId);
+      if (!m) return goHome();
+      const idx = currentView.chapterIndex;
+      const ch = m.chapters[idx];
+      if (!ch) return openManhwa(m.id);
+
+      const navBtns = `
+        ${idx > 0 ? `<button class="btn secondary" onclick="openChapter('${m.id}', ${idx - 1})">الفصل السابق</button>` : ""}
+        ${idx < m.chapters.length - 1 ? `<button class="btn" onclick="openChapter('${m.id}', ${idx + 1})">الفصل التالي</button>` : ""}`;
+
+      $("app").innerHTML = `
+        <div class="reader-shell">
+          <div class="reader-bar">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة المانهوا</button>
+              <button class="btn" onclick="toggleMode()">
+                ${readerMode === "vertical" ? "تبديل إلى: قراءة أفقية" : "تبديل إلى: تمرير عمودي"}
+              </button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
+          </div>
+          <div style="text-align:center; margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;">${esc(m.titleAr)} — ${esc(ch.title)}</h2>
+          </div>
+          <div class="reader-pages ${readerMode}" id="readerPages">
+            ${ch.pages.map((src, i) => `
+              <img src="${src}" class="${readerMode === "horizontal" && i === slideIndex ? "current-slide" : ""}" />`).join("")}
+          </div>
+          <div class="slide-nav">
+            <button class="btn" onclick="changeSlide(-1, ${ch.pages.length})">الصفحة السابقة</button>
+            <span id="slideCounter">${slideIndex + 1} / ${ch.pages.length}</span>
+            <button class="btn" onclick="changeSlide(1, ${ch.pages.length})">الصفحة التالية</button>
+          </div>
+          <div class="reader-bar" style="margin-top:20px;">
+            <button class="btn secondary" onclick="openManhwa('${m.id}')">الرجوع إلى صفحة المانهوا</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
+          </div>
+        </div>`;
+    }
+
+    function toggleMode() {
+      readerMode = readerMode === "vertical" ? "horizontal" : "vertical";
+      slideIndex = 0;
+      render();
+    }
+
+    function changeSlide(delta, total) {
+      slideIndex = (slideIndex + delta + total) % total;
+      document.querySelectorAll("#readerPages img").forEach((img, i) =>
+        img.classList.toggle("current-slide", i === slideIndex));
+      $("slideCounter").textContent = `${slideIndex + 1} / ${total}`;
+      window.scrollTo({ top: 70, behavior: "smooth" });
+    }
+
+    /* ---------- Owner panel ---------- */
+    function genreChecks(selected = []) {
+      const db = loadData();
+      if (!db.categories.length) return `<span class="muted">أضيفي تصنيفات من القسم الثالث أولاً.</span>`;
+      return db.categories.map(c =>
+        `<label class="check"><input type="checkbox" name="genre" value="${esc(c)}" ${selected.includes(c) ? "checked" : ""}/> ${esc(c)}</label>`
+      ).join("");
+    }
+
+    function readGenres(form) {
+      return [...form.querySelectorAll('input[name="genre"]:checked')].map(i => i.value);
+    }
+
+    function renderAdmin() {
+      const db = loadData();
+      const s = loadSettings();
+      const editing = db.manhwas.find(m => m.id === selectedEditId) || db.manhwas[0];
+      selectedEditId = editing ? editing.id : null;
+
+      const opts = (list, sel) => list.map(x => `<option value="${esc(x)}" ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
+      const manhwaOpts = sel => db.manhwas.map(m => `<option value="${m.id}" ${m.id === sel ? "selected" : ""}>${esc(m.titleAr)}</option>`).join("");
+
+      $("app").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+          <h2 class="section-title" style="margin:0;">لوحة تحكم المالكة</h2>
+          <button class="btn danger" onclick="logoutOwner()">خروج من وضع المالكة</button>
+        </div>
+
+        <div class="admin-card">
+          <h3 class="sub">1. إعدادات الاسم والخطوط</h3>
+          <form onsubmit="updateSiteSettings(event)" class="form-grid">
+            <div class="field"><label>اسم الموقع</label><input id="sSiteName" value="${esc(s.siteName)}" required /></div>
+            <div class="field"><label>الخط العربي</label>
+              <select id="sFontAr">${opts(["Cairo", "Tajawal", "Almarai", "IBM Plex Sans Arabic"], s.fontAr)}</select></div>
+            <div class="field"><label>الخط الإنجليزي</label>
+              <select id="sFontEn">${opts(["Poppins", "Inter", "Plus Jakarta Sans"], s.fontEn)}</select></div>
+            <div style="grid-column:1/-1;"><button class="btn" type="submit">حفظ</button></div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h3 class="sub">2. التصنيفات</h3>
+          <form onsubmit="addCategory(event)" class="input-row">
+            <input id="newCatInput" required placeholder="اسم التصنيف الجديد، مثال: فانتازيا" maxlength="30" />
+            <button class="btn" type="submit">إضافة التصنيف</button>
+          </form>
+          <div style="margin-top:12px;">
+            ${db.categories.length ? db.categories.map(c => `
+              <div class="list-row">
+                <span>${esc(c)}</span>
+                <button class="btn danger" onclick="deleteCategory('${esc(c).replace(/'/g, "\\'")}')">حذف</button>
+              </div>`).join("") : `<p class="empty">لا توجد تصنيفات.</p>`}
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h3 class="sub">3. إضافة مانهوا جديدة</h3>
+          <form onsubmit="addManhwa(event)" class="form-grid">
+            <div class="field"><label>الاسم بالعربي</label><input id="mTitleAr" required /></div>
+            <div class="field"><label>الاسم بالإنجليزي</label><input id="mTitleEn" required /></div>
+            <div class="field"><label>النوع</label><select id="mType">${opts(TYPES, "مانهوا")}</select></div>
+            <div class="field"><label>الحالة</label><select id="mStatus">${opts(STATUSES, "مستمرة")}</select></div>
+            <div class="field" style="grid-column:1/-1;"><label>التصنيفات</label>
+              <div class="check-grid">${genreChecks()}</div></div>
+            <div class="field"><label>رفع صورة الغلاف من الجهاز</label><input type="file" id="mCoverFile" accept="image/*" /></div>
+            <div class="field"><label>أو رابط صورة الغلاف</label><input id="mCoverUrl" placeholder="https://..." /></div>
+            <div class="field" style="grid-column:1/-1;"><label>القصة والوصف</label>
+              <textarea id="mStory" rows="3" required></textarea></div>
+            <div style="grid-column:1/-1;"><button class="btn" type="submit">حفظ المانهوا</button></div>
+          </form>
+        </div>
+
+        ${editing ? `
+        <div class="admin-card">
+          <h3 class="sub">4. تعديل مانهوا موجودة</h3>
+          <form onsubmit="saveManhwaEdit(event)" class="form-grid">
+            <div class="field"><label>اختاري المانهوا</label>
+              <select onchange="selectedEditId=this.value; renderAdmin();">${manhwaOpts(editing.id)}</select></div>
+            <div class="field"><label>الاسم بالعربي</label><input id="eTitleAr" value="${esc(editing.titleAr)}" required /></div>
+            <div class="field"><label>الاسم بالإنجليزي</label><input id="eTitleEn" value="${esc(editing.titleEn)}" required /></div>
+            <div class="field"><label>النوع</label><select id="eType">${opts(TYPES, editing.type)}</select></div>
+            <div class="field"><label>الحالة</label><select id="eStatus">${opts(STATUSES, editing.status)}</select></div>
+            <div class="field" style="grid-column:1/-1;"><label>التصنيفات</label>
+              <div class="check-grid">${genreChecks(editing.genres)}</div></div>
+            <div class="field"><label>رفع غلاف جديد من الجهاز</label><input type="file" id="eCoverFile" accept="image/*" /></div>
+            <div class="field"><label>أو رابط غلاف جديد</label>
+              <input id="eCoverUrl" value="${editing.cover.startsWith("data:") ? "" : esc(editing.cover)}" placeholder="https://..." /></div>
+            <div class="field" style="grid-column:1/-1;"><label>القصة والوصف</label>
+              <textarea id="eStory" rows="3" required>${esc(editing.story)}</textarea></div>
+            <div style="grid-column:1/-1;"><button class="btn" type="submit">حفظ التعديلات</button></div>
+          </form>
+        </div>` : ""}
+
+        ${db.manhwas.length ? `
+        <div class="admin-card">
+          <h3 class="sub">5. إضافة فصل جديد</h3>
+          <form onsubmit="addChapter(event)" class="form-grid">
+            <div class="field"><label>اختاري المانهوا</label>
+              <select id="cManhwaSelect">${manhwaOpts(selectedEditId)}</select></div>
+            <div class="field"><label>عنوان الفصل</label><input id="cTitle" required placeholder="مثال: الفصل 2" /></div>
+            <div class="field" style="grid-column:1/-1;"><label>رفع صور الفصل بالترتيب</label>
+              <input type="file" id="cPageFiles" accept="image/*" multiple /></div>
+            <div class="field" style="grid-column:1/-1;"><label>أو روابط صور الفصل (كل رابط في سطر)</label>
+              <textarea id="cPageUrls" rows="3" placeholder="https://..."></textarea></div>
+            <div style="grid-column:1/-1;"><button class="btn" type="submit">نشر الفصل</button></div>
+          </form>
+        </div>` : ""}
+
+        <div class="admin-card">
+          <h3 class="sub">6. إدارة المانهوات والفصول</h3>
+          ${db.manhwas.length ? db.manhwas.map(m => `
+            <div class="manage-block">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <strong>${esc(m.titleAr)} (${m.chapters.length} فصل)</strong>
+                <button class="btn danger" onclick="deleteManhwa('${m.id}')">حذف المانهوا</button>
+              </div>
+              ${m.chapters.map((ch, idx) => `
+                <div class="list-row"><span>${esc(ch.title)}</span>
+                  <button class="btn danger" onclick="deleteChapter('${m.id}', ${idx})">حذف الفصل</button></div>`).join("")}
+            </div>`).join("") : `<p class="empty">لا توجد مانهوات بعد.</p>`}
+        </div>
+
+        <div class="admin-card">
+          <h3 class="sub">7. تغيير كلمة مرور المالكة</h3>
+          <form onsubmit="changeOwnerPass(event)" class="form-grid">
+            <div class="field"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input type="password" id="newPass" required minlength="8" autocomplete="new-password" /></div>
+            <div class="field"><label>تأكيد كلمة المرور الجديدة</label><input type="password" id="newPass2" required minlength="8" autocomplete="new-password" /></div>
+            <div style="grid-column:1/-1;"><button class="btn" type="submit">تغيير كلمة المرور</button></div>
+          </form>
+        </div>`;
+    }
+
+    function updateSiteSettings(e) {
+      e.preventDefault();
+      const siteName = $("sSiteName").value.trim() || DEFAULT_SETTINGS.siteName;
+      saveSettings({ siteName, fontAr: $("sFontAr").value, fontEn: $("sFontEn").value });
+      alert("تم حفظ الإعدادات!");
+      renderAdmin();
+    }
+
+    function addCategory(e) {
+      e.preventDefault();
+      const name = $("newCatInput").value.trim();
+      const db = loadData();
+      if (!name) return;
+      if (db.categories.includes(name)) return alert("هذا التصنيف موجود.");
+      db.categories.push(name);
+      if (saveData(db)) renderAdmin();
+    }
+
+    function deleteCategory(name) {
+      if (!confirm(`حذف تصنيف "${name}"؟ لن تُحذف المانهوات، لكن سيُشال منها هذا التصنيف.`)) return;
+      const db = loadData();
+      db.categories = db.categories.filter(c => c !== name);
+      db.manhwas.forEach(m => m.genres = m.genres.filter(g => g !== name));
+      if (saveData(db)) renderAdmin();
+    }
+
+    async function addManhwa(e) {
+      e.preventDefault();
+      await withBusy(e.target, async () => {
+        const genres = readGenres(e.target);
+        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
+        const file = $("mCoverFile").files[0];
+        const cover = file ? await compressImage(file, 600) : $("mCoverUrl").value.trim();
+        if (!cover) return alert("ارفعي صورة الغلاف أو ضعي رابطها.");
+
+        const db = loadData();
+        const id = "m_" + Date.now();
+        db.manhwas.push({
+          id, titleAr: $("mTitleAr").value.trim(), titleEn: $("mTitleEn").value.trim(),
+          type: $("mType").value, genres, status: $("mStatus").value,
+          cover, story: $("mStory").value.trim(), chapters: []
+        });
+        if (saveData(db)) {
+          selectedEditId = id;
+          alert("تمت إضافة المانهوا بنجاح!");
+          renderAdmin();
+        }
+      });
+    }
+
+    async function saveManhwaEdit(e) {
+      e.preventDefault();
+      await withBusy(e.target, async () => {
+        const genres = readGenres(e.target);
+        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
+        const db = loadData();
+        const m = db.manhwas.find(x => x.id === selectedEditId);
+        if (!m) return;
+        m.titleAr = $("eTitleAr").value.trim();
+        m.titleEn = $("eTitleEn").value.trim();
+        m.type = $("eType").value;
+        m.status = $("eStatus").value;
+        m.genres = genres;
+        m.story = $("eStory").value.trim();
+        const file = $("eCoverFile").files[0];
+        const url = $("eCoverUrl").value.trim();
+        if (file) m.cover = await compressImage(file, 600);
+        else if (url) m.cover = url;
+        if (saveData(db)) {
+          alert("تم تحديث البيانات!");
+          renderAdmin();
+        }
+      });
+    }
+
+    async function addChapter(e) {
+      e.preventDefault();
+      await withBusy(e.target, async () => {
+        const db = loadData();
+        const m = db.manhwas.find(x => x.id === $("cManhwaSelect").value);
+        if (!m) return alert("اختاري المانهوا أولاً.");
+        const title = $("cTitle").value.trim();
+        const urls = $("cPageUrls").value.split("\n").map(u => u.trim()).filter(Boolean);
+        const files = Array.from($("cPageFiles").files);
+        const uploaded = [];
+        for (const f of files) uploaded.push(await compressImage(f, 1000, 0.8));
+        const pages = [...urls, ...uploaded];
+        if (!pages.length) return alert("ارفعي صور الفصل أو ضعي روابطها.");
+        m.chapters.push({ title, pages });
+        if (saveData(db)) {
+          selectedEditId = m.id;
+          alert("تم نشر الفصل بنجاح!");
+          renderAdmin();
+        }
+      });
+    }
+
+    function deleteChapter(manhwaId, idx) {
+      if (!confirm("هل أنتِ متأكدة من حذف هذا الفصل؟")) return;
+      const db = loadData();
+      const m = db.manhwas.find(x => x.id === manhwaId);
+      if (!m) return;
+      m.chapters.splice(idx, 1);
+      if (saveData(db)) renderAdmin();
+    }
+
+    function deleteManhwa(manhwaId) {
+      if (!confirm("هل أنتِ متأكدة من حذف المانهوا وجميع فصولها؟")) return;
+      const db = loadData();
+      db.manhwas = db.manhwas.filter(m => m.id !== manhwaId);
+      if (saveData(db)) {
+        const h = loadHistory(); delete h[manhwaId]; writeJSON(KEYS.history, h);
+        const f = loadFollows(); delete f[manhwaId]; writeJSON(KEYS.follows, f);
+        if (selectedEditId === manhwaId) selectedEditId = null;
+        renderAdmin();
+      }
+    }
+
+    /* ---------- Init ---------- */
+    setTheme(localStorage.getItem(KEYS.theme) || "neutral");
+    applySettings(loadSettings());
+    (async () => {
+      await initAuth();
+      render();
+    })();
+  </script>
+</body>
+</html>
