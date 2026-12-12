@@ -482,7 +482,7 @@
             <span><strong>${esc(m.titleAr)}</strong><br><span class="muted" style="font-size:.8rem;">${newCount} فصل جديد</span></span>
             <span class="badge">عرض</span>
           </div>`;
-        }).join("") : `<p class="empty">لا توجد فصول جديدة في ما تتابعينه.</p>`;
+        }).join("") : `<p class="empty"> لا توجد فصول جديدة في المفضلة .</p>`;
       }
 
       $("profileContent").innerHTML = `
@@ -493,10 +493,14 @@
         ${body}
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
           <button class="btn secondary" onclick="accountSignOut()">تسجيل الخروج</button>
-          <button class="btn danger" onclick="clearMyData()">مسح بياناتي</button>
+          <button class="btn danger" onclick="clearMyData()">مسح البيانات </button>
         </div>`;
     }
-
+<div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+  <input id="editUsername" placeholder="اسم المستخدم الجديد" maxlength="30" value="${esc(user.name)}" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
+  <input id="editPass" type="password" placeholder="كلمة مرور جديدة (اتركيها فاضية إذا ما تبين تغيرينها)" autocomplete="new-password" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
+  <button class="btn" onclick="saveAccountEdits()">حفظ التعديلات</button>
+</div>
     function changeVisitorName() {
       writeJSON(KEYS.user, { name: "" });
       updateProfileBtn();
@@ -856,8 +860,8 @@
 
       $("app").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
-          <h2 class="section-title" style="margin:0;">لوحة تحكم المالكة</h2>
-          <button class="btn danger" onclick="logoutOwner()">خروج من وضع المالكة</button>
+          <h2 class="section-title" style="margin:0;">لوحة تحكم المالك</h2>
+          <button class="btn danger" onclick="logoutOwner()">خروج من وضع المالك</button>
         </div>
 
         <div class="admin-card">
