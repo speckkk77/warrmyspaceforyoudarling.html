@@ -168,7 +168,56 @@
       </div>
     </div>
   </div>
+<div style="direction:rtl; padding:16px; margin:16px; border-top:1px solid #f0d9c0;">
+  <h3>التعليقات</h3>
 
+  <div id="authBox">
+    <input type="email" id="readerEmail" placeholder="البريد الإلكتروني">
+    <input type="password" id="readerPass" placeholder="كلمة المرور">
+    <button onclick="signInReader($('readerEmail').value, $('readerPass').value)">دخول</button>
+    <button onclick="signUpReader($('readerEmail').value, $('readerPass').value)">حساب جديد</button>
+  </div>
+
+  <div id="commentForm" style="margin-top:12px;">
+    <textarea id="commentText" placeholder="اكتبي تعليقك" rows="3" style="width:100%;"></textarea>
+    <input type="file" id="commentFile" accept="image/*">
+    <button onclick="sendComment()">إرسال</button>
+  </div>
+
+  <div id="commentsList" style="margin-top:16px;"></div>
+</div>
+  <script>
+// غيّري قيمة الفصل في كل صفحة فصل، مثلاً chapter-1 ثم chapter-2
+const CHAPTER = "chapter-1";
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+async function renderComments() {
+  const list = await loadComments(CHAPTER);
+  $('commentsList').innerHTML = list.map(c =>
+    `<div style="border-bottom:1px solid #eee; padding:8px 0;">
+      <p>${escapeHtml(c.body || '')}</p>
+      ${c.image_url ? `<img src="${c.image_url}" style="max-width:100%;">` : ''}
+    </div>`
+  ).join('');
+}
+
+async function sendComment() {
+  const text = $('commentText').value.trim();
+  const file = $('commentFile').files[0];
+  if (!text && !file) return alert("اكتبي تعليقاً أو اختاري صورة");
+  await postComment(CHAPTER, text, file);
+  $('commentText').value = '';
+  $('commentFile').value = '';
+  renderComments();
+}
+
+renderComments();
+</script>
   <!-- Supabase JS client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
