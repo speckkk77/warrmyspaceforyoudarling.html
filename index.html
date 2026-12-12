@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="neutral">ؤ
+<html lang="ar" dir="rtl" data-theme="neutral">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -117,8 +117,8 @@
     .item-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); border-radius:8px; margin-bottom:8px; cursor:pointer; }
     .input-row { display:flex; gap:8px; flex-wrap:wrap; }
     .input-row input { flex:1; min-width:180px; padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); }
- #commentsList > div { color: var(--text); }
-#commentForm input[type="file"] { color: var(--muted); }
+    #commentsList > div { color: var(--text); }
+    #commentForm input[type="file"] { color: var(--muted); }
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -170,20 +170,19 @@
       </div>
     </div>
   </div>
-<div class="welcome-box" style="background:transparent; border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px; direction:rtl; line-height:1.9; color:var(--muted);">
-  <p>أهلاً بكم<br>
-  محطتكم المفضلة للمانهوا.</p>
-  <p><b style="color:var(--text);">تعليمات:</b></p>
-  <ul>
-    <li>أتمنى عدم نشر الموقع في السوشال ميديا.</li>
-    <li>أتمنى عدم أخذ ترجماتي ونشرها في مكان آخر.</li>
-  </ul>
-  <p>أتمنى لكم قراءة ممتعة<br>
-  🙂‍↕️ رأيكم يهمني.</p>
-</div>
-</div>
 
-</script>
+  <div class="welcome-box" style="background:transparent; border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px; direction:rtl; line-height:1.9; color:var(--muted);">
+    <p>أهلاً بكم<br>
+    محطتكم المفضلة للمانهوا.</p>
+    <p><b style="color:var(--text);">تعليمات:</b></p>
+    <ul>
+      <li>أتمنى عدم نشر الموقع في السوشال ميديا.</li>
+      <li>أتمنى عدم أخذ ترجماتي ونشرها في مكان آخر.</li>
+    </ul>
+    <p>أتمنى لكم قراءة ممتعة<br>
+    🙂‍↕️ رأيكم يهمني.</p>
+  </div>
+
   <!-- Supabase JS client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -495,17 +494,22 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /* ---------- Owner auth (Supabase) ---------- */
+    /* ---------- Owner auth (Supabase + جدول owners) ---------- */
     function setOwnerUI(on) {
       isOwner = on;
       $("ownerBtn").textContent = on ? "إدارة الموقع" : "لوحة المالكة";
     }
 
+    async function isOwnerUser(user) {
+      if (!sb || !user) return false;
+      const { data } = await sb.from("owners").select("user_id").eq("user_id", user.id).maybeSingle();
+      return !!data;
+    }
+
     async function initAuth() {
       if (!sb) return;
       const { data } = await sb.auth.getSession();
-      const user = data?.session?.user;
-      setOwnerUI(user?.app_metadata?.role === "owner");
+      setOwnerUI(await isOwnerUser(data?.session?.user));
     }
 
     function openOwnerAccess() {
@@ -520,19 +524,14 @@
 
     async function verifyOwnerPass() {
       if (!sb) return alert("تعذّر الاتصال بالخادم. تأكدي من السطر SUPABASE_KEY.");
-
       const email = $("ownerEmailInput").value.trim();
       const password = $("ownerPassInput").value;
-
-      if (!email || !password) {
-        return alert("أدخلي البريد وكلمة المرور.");
-      }
+      if (!email || !password) return alert("أدخلي البريد وكلمة المرور.");
 
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-
       if (error) return alert("فشل الدخول: " + error.message);
 
-      if (data.user?.app_metadata?.role !== "owner") {
+      if (!(await isOwnerUser(data.user))) {
         await sb.auth.signOut();
         return alert("الحساب لا يملك صلاحية المالكة.");
       }
@@ -540,9 +539,7 @@
       $("ownerPassInput").value = "";
       setOwnerUI(true);
       closeModal("loginModal");
-
       await refreshData();
-
       currentView = { page: "admin", manhwaId: null, chapterIndex: null };
       render();
     }
@@ -664,68 +661,111 @@
             </div>`).join("")}</div>`
         : `<p class="empty">لا توجد فصول بعد.</p>`;
     }
-function chapterKey(manhwaId, idx) {
-  return `${manhwaId}:${idx}`;
-}
-    function renderReader() {
-  const db = loadData();
-  const m = db.manhwas.find(x => x.id === currentView.manhwaId);
-  if (!m) return goHome();
-  const idx = currentView.chapterIndex;
-  const ch = m.chapters[idx];
-  if (!ch) return openManhwa(m.id);
-  const key = chapterKey(m.id, idx);
 
-  const navBtns = `
-    ${idx > 0 ? `<button class="btn secondary" onclick="openChapter('${m.id}', ${idx - 1})">الفصل السابق</button>` : ""}
-    ${idx < m.chapters.length - 1 ? `<button class="btn" onclick="openChapter('${m.id}', ${idx + 1})">الفصل التالي</button>` : ""}`;
+    function renderManhwa() {
+      const db = loadData();
+      const m = db.manhwas.find(x => x.id === currentView.manhwaId);
+      if (!m) return goHome();
+      const following = !!loadFollows()[m.id];
 
-  $("app").innerHTML = `
-    <div class="reader-shell">
-      <div class="reader-bar">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة المانهوا</button>
-          <button class="btn" onclick="toggleMode()">
-            ${readerMode === "vertical" ? "تبديل إلى: قراءة أفقية" : "تبديل إلى: تمرير عمودي"}
-          </button>
+      $("app").innerHTML = `
+        <div style="margin-bottom:14px;">
+          <button class="btn secondary" onclick="goHome()">← العودة إلى المانهوات</button>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
-      </div>
-      <div style="text-align:center; margin-bottom:14px;">
-        <h2 style="font-size:1.15rem;">${esc(m.titleAr)} — ${esc(ch.title)}</h2>
-      </div>
-      <div class="reader-pages ${readerMode}" id="readerPages">
-        ${ch.pages.map((src, i) => `
-          <img src="${src}" class="${readerMode === "horizontal" && i === slideIndex ? "current-slide" : ""}" />`).join("")}
-      </div>
-      <div class="slide-nav">
-        <button class="btn" onclick="changeSlide(-1, ${ch.pages.length})">الصفحة السابقة</button>
-        <span id="slideCounter">${slideIndex + 1} / ${ch.pages.length}</span>
-        <button class="btn" onclick="changeSlide(1, ${ch.pages.length})">الصفحة التالية</button>
-      </div>
-
-      <div class="chapters-panel" style="margin-top:24px;">
-        <h3 class="sub">التعليقات</h3>
-        <div id="commentAuth"></div>
-        <div id="commentForm" style="margin-top:12px; display:none;">
-          <textarea id="commentText" rows="3" placeholder="اكتبي تعليقك"
-            style="width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px;"></textarea>
-          <div class="input-row" style="margin-top:8px; align-items:center;">
-            <input type="file" id="commentFile" accept="image/*" />
-            <button class="btn" onclick="sendChapterComment('${key}')">إرسال</button>
+        <div class="details-box">
+          <img class="details-cover" src="${m.cover}" alt="${esc(m.titleAr)}" />
+          <div class="details-info">
+            <h1>${esc(m.titleAr)}</h1>
+            <div class="en-font" style="color:var(--muted); margin-bottom:12px;">${esc(m.titleEn)}</div>
+            <div class="meta-tags">
+              <span class="tag">${esc(m.type)}</span>
+              <span class="tag">${esc(m.status)}</span>
+              <span class="tag">عدد الفصول: ${m.chapters.length}</span>
+            </div>
+            <div class="meta-tags">
+              ${m.genres.map(g => `<button class="tag" data-filter-key="cat" data-filter-val="${esc(g)}">${esc(g)}</button>`).join("")}
+            </div>
+            <div style="margin-bottom:12px;">
+              <button class="btn ${following ? "secondary" : ""}" onclick="toggleFollow('${m.id}')">
+                ${following ? "إلغاء المتابعة" : "متابعة المانهوا"}
+              </button>
+            </div>
+            <p class="story-text">${esc(m.story)}</p>
           </div>
         </div>
-        <div id="commentsList" style="margin-top:16px;"></div>
-      </div>
+        <div class="chapters-panel">
+          <h3 class="section-title">قائمة الفصول (من الأول إلى الأخير)</h3>
+          ${m.chapters.length ? m.chapters.map((ch, i) => `
+            <div class="chapter-item" onclick="openChapter('${m.id}', ${i})">
+              <span style="font-weight:700;">${esc(ch.title)}</span>
+              <span class="badge">قراءة الفصل</span>
+            </div>`).join("") : `<p class="empty">لا توجد فصول مضافة بعد.</p>`}
+        </div>`;
+    }
 
-      <div class="reader-bar" style="margin-top:20px;">
-        <button class="btn secondary" onclick="openManhwa('${m.id}')">الرجوع إلى صفحة المانهوا</button>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
-      </div>
-    </div>`;
+    function chapterKey(manhwaId, idx) {
+      return `${manhwaId}:${idx}`;
+    }
 
-  setupComments(key);
-}
+    function renderReader() {
+      const db = loadData();
+      const m = db.manhwas.find(x => x.id === currentView.manhwaId);
+      if (!m) return goHome();
+      const idx = currentView.chapterIndex;
+      const ch = m.chapters[idx];
+      if (!ch) return openManhwa(m.id);
+      const key = chapterKey(m.id, idx);
+
+      const navBtns = `
+        ${idx > 0 ? `<button class="btn secondary" onclick="openChapter('${m.id}', ${idx - 1})">الفصل السابق</button>` : ""}
+        ${idx < m.chapters.length - 1 ? `<button class="btn" onclick="openChapter('${m.id}', ${idx + 1})">الفصل التالي</button>` : ""}`;
+
+      $("app").innerHTML = `
+        <div class="reader-shell">
+          <div class="reader-bar">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة المانهوا</button>
+              <button class="btn" onclick="toggleMode()">
+                ${readerMode === "vertical" ? "تبديل إلى: قراءة أفقية" : "تبديل إلى: تمرير عمودي"}
+              </button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
+          </div>
+          <div style="text-align:center; margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;">${esc(m.titleAr)} — ${esc(ch.title)}</h2>
+          </div>
+          <div class="reader-pages ${readerMode}" id="readerPages">
+            ${ch.pages.map((src, i) => `
+              <img src="${src}" class="${readerMode === "horizontal" && i === slideIndex ? "current-slide" : ""}" />`).join("")}
+          </div>
+          <div class="slide-nav">
+            <button class="btn" onclick="changeSlide(-1, ${ch.pages.length})">الصفحة السابقة</button>
+            <span id="slideCounter">${slideIndex + 1} / ${ch.pages.length}</span>
+            <button class="btn" onclick="changeSlide(1, ${ch.pages.length})">الصفحة التالية</button>
+          </div>
+
+          <div class="chapters-panel" style="margin-top:24px;">
+            <h3 class="sub">التعليقات</h3>
+            <div id="commentAuth"></div>
+            <div id="commentForm" style="margin-top:12px; display:none;">
+              <textarea id="commentText" rows="3" placeholder="اكتبي تعليقك"
+                style="width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px;"></textarea>
+              <div class="input-row" style="margin-top:8px; align-items:center;">
+                <input type="file" id="commentFile" accept="image/*" />
+                <button class="btn" onclick="sendChapterComment('${key}')">إرسال</button>
+              </div>
+            </div>
+            <div id="commentsList" style="margin-top:16px;"></div>
+          </div>
+
+          <div class="reader-bar" style="margin-top:20px;">
+            <button class="btn secondary" onclick="openManhwa('${m.id}')">الرجوع إلى صفحة المانهوا</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
+          </div>
+        </div>`;
+
+      setupComments(key);
+    }
 
     function toggleMode() {
       readerMode = readerMode === "vertical" ? "horizontal" : "vertical";
@@ -989,6 +1029,100 @@ function chapterKey(manhwaId, idx) {
         if (selectedEditId === manhwaId) selectedEditId = null;
         renderAdmin();
       }
+    }
+
+    /* ---------- Reader comments (Supabase) ---------- */
+    async function getReaderUser() {
+      if (!sb) return null;
+      const { data } = await sb.auth.getUser();
+      return data?.user || null;
+    }
+
+    async function readerSignUp() {
+      const email = $("rEmail").value.trim();
+      const password = $("rPass").value;
+      if (!email || password.length < 6) return alert("أدخلي البريد وكلمة مرور 6 أحرف على الأقل.");
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) return alert("خطأ: " + error.message);
+      alert("تم إنشاء الحساب. سجّلي دخولك الآن.");
+    }
+
+    async function readerSignIn() {
+      const email = $("rEmail").value.trim();
+      const password = $("rPass").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("فشل الدخول: " + error.message);
+      renderReader();
+    }
+
+    async function readerSignOut() {
+      await sb.auth.signOut();
+      renderReader();
+    }
+
+    async function loadChapterComments(key) {
+      const { data, error } = await sb
+        .from("comments")
+        .select("*")
+        .eq("chapter", key)
+        .order("created_at", { ascending: true });
+      if (error) { console.error(error); return []; }
+      return data || [];
+    }
+
+    async function renderChapterComments(key) {
+      const box = $("commentsList");
+      if (!box) return;
+      const list = await loadChapterComments(key);
+      box.innerHTML = list.length ? list.map(c => `
+        <div style="border-bottom:1px solid var(--border); padding:10px 0;">
+          ${c.username ? `<div class="muted" style="font-size:.8rem; margin-bottom:4px;">${esc(c.username)}</div>` : ""}
+          ${c.body ? `<p>${esc(c.body)}</p>` : ""}
+          ${c.image_url ? `<img src="${esc(c.image_url)}" style="max-width:100%; border-radius:8px; margin-top:6px;" />` : ""}
+        </div>`).join("")
+        : `<p class="empty">لا توجد تعليقات بعد. كوني أول من يعلّق.</p>`;
+    }
+
+    async function setupComments(key) {
+      const user = await getReaderUser();
+      $("commentAuth").innerHTML = user ? `
+        <div class="input-row" style="align-items:center;">
+          <span class="muted" style="font-size:.85rem;">مسجّلة: ${esc(user.email)}</span>
+          <button class="btn secondary" onclick="readerSignOut()">خروج</button>
+        </div>` : `
+        <div class="input-row">
+          <input type="email" id="rEmail" placeholder="البريد الإلكتروني" autocomplete="email" />
+          <input type="password" id="rPass" placeholder="كلمة المرور" autocomplete="current-password" />
+          <button class="btn" onclick="readerSignIn()">دخول</button>
+          <button class="btn secondary" onclick="readerSignUp()">حساب جديد</button>
+        </div>`;
+      $("commentForm").style.display = user ? "block" : "none";
+      renderChapterComments(key);
+    }
+
+    async function sendChapterComment(key) {
+      const user = await getReaderUser();
+      if (!user) return alert("سجّل دخولك أولاً.");
+      const text = $("commentText").value.trim();
+      const file = $("commentFile").files[0];
+      if (!text && !file) return alert("اكتب تعليقاً أو اختار صورة.");
+
+      let image_url = null;
+      if (file) {
+        const safeName = file.name.replace(/[^\w.-]/g, "_");
+        const path = `${user.id}/${Date.now()}_${safeName}`;
+        const { error: upErr } = await sb.storage.from("comment-images").upload(path, file);
+        if (upErr) return alert("فشل رفع الصورة: " + upErr.message);
+        image_url = sb.storage.from("comment-images").getPublicUrl(path).data.publicUrl;
+      }
+
+      const username = user.email.split("@")[0];
+      const { error } = await sb.from("comments").insert({ chapter: key, body: text || null, image_url, username });
+      if (error) return alert("فشل إرسال التعليق: " + error.message);
+
+      $("commentText").value = "";
+      $("commentFile").value = "";
+      renderChapterComments(key);
     }
 
     /* ---------- Init ---------- */
