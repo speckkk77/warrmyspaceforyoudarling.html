@@ -126,6 +126,21 @@
     /* الصندوق السفلي: نفس خلفية وحدود البحث والفلتر */
     .welcome-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
     .welcome-wrap { margin-top: 14px; }
+    <div class="container welcome-wrap">
+  <div class="chapters-panel welcome-card" style="direction:rtl; text-align:center; line-height:1.9; color:var(--muted);">
+    /* زر اقرأ: خانة خاصة به */
+.latest-card .badge {
+  display: inline-block;
+  min-width: 64px;
+  text-align: center;
+  padding: 8px 16px;
+  margin-inline-start: 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--bg);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
   </style>
 </head>
 <body oncontextmenu="return false;">
