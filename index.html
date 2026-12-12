@@ -1152,20 +1152,20 @@
     }
 
     /* ---------- Account (visitor login by email) ---------- */
-    function accountFormHTML() {
-      return `
-        <h3 class="sub">تسجيل الدخول</h3>
-        <p class="muted" style="margin-bottom:12px; font-size:.9rem;">
-          سجّلي بالبريد وكلمة المرور. تُحفظ متابعاتك وسجل قراءتك باسم حسابك.
-        </p>
-        <div class="field"><input id="accEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" /></div>
-        <div class="field" style="margin-top:8px;"><input id="accPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" /></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-          <button class="btn" onclick="accountSignIn()">دخول</button>
-          <button class="btn secondary" onclick="accountSignUp()">حساب جديد</button>
-        </div>`;
-    }
-
+   function accountFormHTML() {
+  return `
+    <h3 class="sub">تسجيل الدخول</h3>
+    <p class="muted" style="margin-bottom:12px; font-size:.9rem;">
+      سجّل بالبريد وكلمة المرور. تُحفظ متابعاتك وسجل قراءتك باسم حسابك.
+    </p>
+    <div class="field"><input id="accUsername" placeholder="اسم المستخدم (يظهر في التعليقات)" maxlength="30" /></div>
+    <div class="field"><input id="accEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" /></div>
+    <div class="field" style="margin-top:8px;"><input id="accPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" /></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+      <button class="btn" onclick="accountSignIn()">دخول</button>
+      <button class="btn secondary" onclick="accountSignUp()">حساب جديد</button>
+    </div>`;
+}
     async function accountSignIn() {
       const email = $("accEmail").value.trim();
       const password = $("accPass").value;
