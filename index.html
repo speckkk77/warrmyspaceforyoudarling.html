@@ -673,7 +673,10 @@
           <button class="btn secondary" onclick="goHome()">← العودة إلى المانهوات</button>
         </div>
         <div class="details-box">
-          <img class="details-cover" src="${m.cover}" alt="${esc(m.titleAr)}" />
+        <div style="width:220px; max-width:100%;">
+  <img class="details-cover" src="${m.cover}" alt="${esc(m.titleAr)}" />
+  ${(m.covers || []).length > 1 ? `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">${m.covers.map(c => `<button type="button" onclick="document.querySelector('.details-cover').src='${c}'" style="border:none; padding:0; background:none; cursor:pointer;"><img src="${c}" style="width:52px; height:70px; object-fit:cover; border-radius:6px;" /></button>`).join("")}</div>` : ""}
+</div>
           <div class="details-info">
             <h1>${esc(m.titleAr)}</h1>
             <div class="en-font" style="color:var(--muted); margin-bottom:12px;">${esc(m.titleEn)}</div>
