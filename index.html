@@ -506,11 +506,14 @@
       return !!data;
     }
 
-    async function initAuth() {
-      if (!sb) return;
-      const { data } = await sb.auth.getSession();
-      setOwnerUI(await isOwnerUser(data?.session?.user));
-    }
+    aasync function initAuth() {
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  const u = data?.session?.user;
+  if (u) writeJSON(KEYS.user, { name: u.email.split("@")[0], email: u.email });
+  else localStorage.removeItem(KEYS.user);
+  setOwnerUI(await isOwnerUser(u));
+}
 
     function openOwnerAccess() {
       if (isOwner) {
@@ -612,7 +615,7 @@
 
     function renderHome() {
       $("app").innerHTML = `
-        <h2 class="section-title">البحث عن المانهوا</h2>
+        <h2 class="section-title"> البحث </h2>
         <input id="searchInput" class="search-input" placeholder="ابحث بالاسم العربي أو الإنجليزي..."
                value="${esc(filters.search)}" oninput="filters.search=this.value; renderResults();" />
         <div id="filterArea"></div>
@@ -975,7 +978,7 @@
       e.preventDefault();
       await withBusy(e.target, async () => {
         const genres = readGenres(e.target);
-        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
+        if (!genres.length) return alert("اختار تصنيفاً واحداً على الأقل.");
         const db = loadData();
         const m = db.manhwas.find(x => x.id === selectedEditId);
         if (!m) return;
