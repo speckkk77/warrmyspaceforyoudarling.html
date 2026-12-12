@@ -382,15 +382,7 @@
     function renderProfile() {
       const user = loadUser();
       if (!user.name) {
-        $("profileContent").innerHTML = `
-          <h3 class="sub">أهلاً بكِ</h3>
-          <p class="muted" style="margin-bottom:12px; font-size:.9rem;">
-            اكتب اسمك فقط. تُحفظ متابعاتك وسجل قراءتك في هذا المتصفح.
-          </p>
-          <form onsubmit="saveVisitorName(event)" class="input-row">
-            <input id="userNameInput" maxlength="30" required placeholder="اسمك" />
-            <button class="btn" type="submit">حفظ</button>
-          </form>`;
+        $("profileContent").innerHTML = accountFormHTML();
         return;
       }
 
@@ -447,7 +439,7 @@
         </div>
         ${body}
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
-          <button class="btn secondary" onclick="changeVisitorName()">تغيير الاسم</button>
+          <button class="btn secondary" onclick="accountSignOut()">تسجيل الخروج</button>
           <button class="btn danger" onclick="clearMyData()">مسح بياناتي</button>
         </div>`;
     }
@@ -506,14 +498,14 @@
       return !!data;
     }
 
-    aasync function initAuth() {
-  if (!sb) return;
-  const { data } = await sb.auth.getSession();
-  const u = data?.session?.user;
-  if (u) writeJSON(KEYS.user, { name: u.email.split("@")[0], email: u.email });
-  else localStorage.removeItem(KEYS.user);
-  setOwnerUI(await isOwnerUser(u));
-}
+    async function initAuth() {
+      if (!sb) return;
+      const { data } = await sb.auth.getSession();
+      const u = data?.session?.user;
+      if (u) writeJSON(KEYS.user, { name: u.email.split("@")[0], email: u.email });
+      else localStorage.removeItem(KEYS.user);
+      setOwnerUI(await isOwnerUser(u));
+    }
 
     function openOwnerAccess() {
       if (isOwner) {
@@ -615,7 +607,7 @@
 
     function renderHome() {
       $("app").innerHTML = `
-        <h2 class="section-title"> البحث </h2>
+        <h2 class="section-title">البحث عن المانهوا</h2>
         <input id="searchInput" class="search-input" placeholder="ابحث بالاسم العربي أو الإنجليزي..."
                value="${esc(filters.search)}" oninput="filters.search=this.value; renderResults();" />
         <div id="filterArea"></div>
@@ -673,13 +665,13 @@
 
       $("app").innerHTML = `
         <div style="margin-bottom:14px;">
-          <button class="btn secondary" onclick="goHome()">← العودة إلى الصفحة الرئيسية </button>
+          <button class="btn secondary" onclick="goHome()">← العودة إلى المانهوات</button>
         </div>
         <div class="details-box">
-        <div style="width:220px; max-width:100%;">
-  <img class="details-cover" src="${m.cover}" alt="${esc(m.titleAr)}" />
-  ${(m.covers || []).length > 1 ? `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">${m.covers.map(c => `<button type="button" onclick="document.querySelector('.details-cover').src='${c}'" style="border:none; padding:0; background:none; cursor:pointer;"><img src="${c}" style="width:52px; height:70px; object-fit:cover; border-radius:6px;" /></button>`).join("")}</div>` : ""}
-</div>
+          <div style="width:220px; max-width:100%;">
+            <img class="details-cover" src="${m.cover}" alt="${esc(m.titleAr)}" />
+            ${(m.covers || []).length > 1 ? `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">${m.covers.map(c => `<button type="button" onclick="document.querySelector('.details-cover').src='${c}'" style="border:none; padding:0; background:none; cursor:pointer;"><img src="${c}" style="width:52px; height:70px; object-fit:cover; border-radius:6px;" /></button>`).join("")}</div>` : ""}
+          </div>
           <div class="details-info">
             <h1>${esc(m.titleAr)}</h1>
             <div class="en-font" style="color:var(--muted); margin-bottom:12px;">${esc(m.titleEn)}</div>
@@ -852,7 +844,7 @@
             <div class="field" style="grid-column:1/-1;"><label>التصنيفات</label>
               <div class="check-grid">${genreChecks()}</div></div>
             <div class="field" style="grid-column:1/-1;"><label>صور الغلاف من الجهاز (حتى 4)</label><input type="file" id="mCoverFiles" accept="image/*" multiple /></div>
-<div class="field" style="grid-column:1/-1;"><label>أو روابط صور الغلاف (كل رابط في سطر، حتى 4)</label><textarea id="mCoverUrls" rows="3" placeholder="https://..."></textarea></div>
+            <div class="field" style="grid-column:1/-1;"><label>أو روابط صور الغلاف (كل رابط في سطر، حتى 4)</label><textarea id="mCoverUrls" rows="3" placeholder="https://..."></textarea></div>
             <div class="field" style="grid-column:1/-1;"><label>القصة والوصف</label>
               <textarea id="mStory" rows="3" required></textarea></div>
             <div style="grid-column:1/-1;"><button class="btn" type="submit">حفظ المانهوا</button></div>
@@ -945,40 +937,40 @@
       if (saveData(db)) renderAdmin();
     }
 
-   async function addManhwa(e) {
-  e.preventDefault();
-  await withBusy(e.target, async () => {
-    const genres = readGenres(e.target);
-    if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
+    async function addManhwa(e) {
+      e.preventDefault();
+      await withBusy(e.target, async () => {
+        const genres = readGenres(e.target);
+        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
 
-    const urls = $("mCoverUrls").value.split("\n").map(u => u.trim()).filter(Boolean);
-    const files = Array.from($("mCoverFiles").files);
-    const covers = [...urls];
-    for (const f of files) covers.push(await compressImage(f, 600));
-    const finalCovers = covers.slice(0, 4);
-    if (!finalCovers.length) return alert("ارفعي صورة غلاف واحدة على الأقل أو ضعي رابطها.");
+        const urls = $("mCoverUrls").value.split("\n").map(u => u.trim()).filter(Boolean);
+        const files = Array.from($("mCoverFiles").files);
+        const covers = [...urls];
+        for (const f of files) covers.push(await compressImage(f, 600));
+        const finalCovers = covers.slice(0, 4);
+        if (!finalCovers.length) return alert("ارفعي صورة غلاف واحدة على الأقل أو ضعي رابطها.");
 
-    const db = loadData();
-    const id = "m_" + Date.now();
-    db.manhwas.push({
-      id, titleAr: $("mTitleAr").value.trim(), titleEn: $("mTitleEn").value.trim(),
-      type: $("mType").value, genres, status: $("mStatus").value,
-      cover: finalCovers[0], covers: finalCovers,
-      story: $("mStory").value.trim(), chapters: []
-    });
-    if (saveData(db)) {
-      selectedEditId = id;
-      alert("تمت إضافة المانهوا بنجاح!");
-      renderAdmin();
+        const db = loadData();
+        const id = "m_" + Date.now();
+        db.manhwas.push({
+          id, titleAr: $("mTitleAr").value.trim(), titleEn: $("mTitleEn").value.trim(),
+          type: $("mType").value, genres, status: $("mStatus").value,
+          cover: finalCovers[0], covers: finalCovers,
+          story: $("mStory").value.trim(), chapters: []
+        });
+        if (saveData(db)) {
+          selectedEditId = id;
+          alert("تمت إضافة المانهوا بنجاح!");
+          renderAdmin();
+        }
+      });
     }
-  });
-}
 
     async function saveManhwaEdit(e) {
       e.preventDefault();
       await withBusy(e.target, async () => {
         const genres = readGenres(e.target);
-        if (!genres.length) return alert("اختار تصنيفاً واحداً على الأقل.");
+        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
         const db = loadData();
         const m = db.manhwas.find(x => x.id === selectedEditId);
         if (!m) return;
@@ -1049,28 +1041,6 @@
       return data?.user || null;
     }
 
-    async function readerSignUp() {
-      const email = $("rEmail").value.trim();
-      const password = $("rPass").value;
-      if (!email || password.length < 6) return alert("أدخلي البريد وكلمة مرور 6 أحرف على الأقل.");
-      const { error } = await sb.auth.signUp({ email, password });
-      if (error) return alert("خطأ: " + error.message);
-      alert("تم إنشاء الحساب. سجّلي دخولك الآن.");
-    }
-
-    async function readerSignIn() {
-      const email = $("rEmail").value.trim();
-      const password = $("rPass").value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return alert("فشل الدخول: " + error.message);
-      renderReader();
-    }
-
-    async function readerSignOut() {
-      await sb.auth.signOut();
-      renderReader();
-    }
-
     async function loadChapterComments(key) {
       const { data, error } = await sb
         .from("comments")
@@ -1096,27 +1066,19 @@
 
     async function setupComments(key) {
       const user = await getReaderUser();
-      $("commentAuth").innerHTML = user ? `
-        <div class="input-row" style="align-items:center;">
-          <span class="muted" style="font-size:.85rem;">مسجّلة: ${esc(user.email)}</span>
-          <button class="btn secondary" onclick="readerSignOut()">خروج</button>
-        </div>` : `
-        <div class="input-row">
-          <input type="email" id="rEmail" placeholder="البريد الإلكتروني" autocomplete="email" />
-          <input type="password" id="rPass" placeholder="كلمة المرور" autocomplete="current-password" />
-          <button class="btn" onclick="readerSignIn()">دخول</button>
-          <button class="btn secondary" onclick="readerSignUp()">حساب جديد</button>
-        </div>`;
+      $("commentAuth").innerHTML = user
+        ? `<p class="muted" style="font-size:.85rem;">تعلّقين باسم: ${esc(user.email.split("@")[0])}</p>`
+        : `<p class="muted" style="font-size:.85rem;">سجّلي دخولك من "حسابي" أعلى الصفحة لتتمكني من التعليق.</p>`;
       $("commentForm").style.display = user ? "block" : "none";
       renderChapterComments(key);
     }
 
     async function sendChapterComment(key) {
       const user = await getReaderUser();
-      if (!user) return alert("سجّل دخولك أولاً.");
+      if (!user) return alert("سجّلي دخولك من \"حسابي\" أولاً.");
       const text = $("commentText").value.trim();
       const file = $("commentFile").files[0];
-      if (!text && !file) return alert("اكتب تعليقاً أو اختار صورة.");
+      if (!text && !file) return alert("اكتبي تعليقاً أو اختاري صورة.");
 
       let image_url = null;
       if (file) {
@@ -1134,6 +1096,50 @@
       $("commentText").value = "";
       $("commentFile").value = "";
       renderChapterComments(key);
+    }
+
+    /* ---------- Account (visitor login by email) ---------- */
+    function accountFormHTML() {
+      return `
+        <h3 class="sub">تسجيل الدخول</h3>
+        <p class="muted" style="margin-bottom:12px; font-size:.9rem;">
+          سجّلي بالبريد وكلمة المرور. تُحفظ متابعاتك وسجل قراءتك باسم حسابك.
+        </p>
+        <div class="field"><input id="accEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" /></div>
+        <div class="field" style="margin-top:8px;"><input id="accPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" /></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn" onclick="accountSignIn()">دخول</button>
+          <button class="btn secondary" onclick="accountSignUp()">حساب جديد</button>
+        </div>`;
+    }
+
+    async function accountSignIn() {
+      const email = $("accEmail").value.trim();
+      const password = $("accPass").value;
+      if (!email || !password) return alert("أدخلي البريد وكلمة المرور.");
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("فشل الدخول: " + error.message);
+      writeJSON(KEYS.user, { name: data.user.email.split("@")[0], email: data.user.email });
+      setOwnerUI(await isOwnerUser(data.user));
+      updateProfileBtn();
+      renderProfile();
+    }
+
+    async function accountSignUp() {
+      const email = $("accEmail").value.trim();
+      const password = $("accPass").value;
+      if (!email || password.length < 6) return alert("أدخلي البريد وكلمة مرور 6 أحرف على الأقل.");
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) return alert("خطأ: " + error.message);
+      alert("تم إنشاء الحساب. سجّلي دخولك الآن.");
+    }
+
+    async function accountSignOut() {
+      await sb.auth.signOut();
+      localStorage.removeItem(KEYS.user);
+      setOwnerUI(false);
+      updateProfileBtn();
+      renderProfile();
     }
 
     /* ---------- Init ---------- */
