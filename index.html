@@ -803,7 +803,7 @@
             <h3 class="sub">التعليقات</h3>
             <div id="commentAuth"></div>
             <div id="commentForm" style="margin-top:12px; display:none;">
-              <textarea id="commentText" rows="3" placeholder="اكتبي تعليقك"
+              <textarea id="commentText" rows="3" placeholder="اكتب تعليقك"
                 style="width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px;"></textarea>
               <div class="input-row" style="margin-top:8px; align-items:center;">
                 <input type="file" id="commentFile" accept="image/*" />
@@ -814,7 +814,7 @@
           </div>
 
           <div class="reader-bar" style="margin-top:20px;">
-            <button class="btn secondary" onclick="openManhwa('${m.id}')">الرجوع إلى صفحة المانهوا</button>
+            <button class="btn secondary" onclick="openManhwa('${m.id}')">الرجوع إلى صفحة الرئيسة</button>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
           </div>
         </div>`;
@@ -1169,6 +1169,25 @@
       <button class="btn" onclick="accountSignIn()">دخول</button>
       <button class="btn secondary" onclick="accountSignUp()">حساب جديد</button>
     </div>`;
+}
+    async function saveAccountEdits() {
+  const username = $("editUsername").value.trim();
+  const password = $("editPass").value;
+  if (!username) return alert("اكتبي اسم المستخدم.");
+  if (password && password.length < 6) return alert("كلمة المرور 6 أحرف على الأقل.");
+
+  const payload = { data: { username } };
+  if (password) payload.password = password;
+
+  const { error } = await sb.auth.updateUser(payload);
+  if (error) return alert("خطأ: " + error.message);
+
+  const { data } = await sb.auth.getUser();
+  writeJSON(KEYS.user, { name: displayName(data.user), email: data.user.email });
+  $("editPass").value = "";
+  alert("تم حفظ التعديلات!");
+  updateProfileBtn();
+  renderProfile();
 }
     async function accountSignIn() {
       const email = $("accEmail").value.trim();
