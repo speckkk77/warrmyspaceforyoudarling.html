@@ -143,7 +143,6 @@
     /* الهيدر يختفي أثناء القراءة */
     .navbar { transition: transform .3s ease; }
     .navbar.hidden { transform: translateY(-100%); }
-</style>
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -1203,6 +1202,17 @@
       await initAuth();
       render();
     })();
+    (function () {
+  let lastY = window.scrollY;
+  const nav = document.querySelector(".navbar");
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (y < 80) nav.classList.remove("hidden");
+    else if (y > lastY + 5) nav.classList.add("hidden");
+    else if (y < lastY - 5) nav.classList.remove("hidden");
+    lastY = y;
+  }, { passive: true });
+})();
   </script>
 </body>
 </html>
