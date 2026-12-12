@@ -664,7 +664,9 @@
             </div>`).join("")}</div>`
         : `<p class="empty">لا توجد فصول بعد.</p>`;
     }
-
+function chapterKey(manhwaId, idx) {
+  return `${manhwaId}:${idx}`;
+}
     function renderReader() {
   const db = loadData();
   const m = db.manhwas.find(x => x.id === currentView.manhwaId);
