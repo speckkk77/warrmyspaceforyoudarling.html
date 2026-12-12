@@ -118,7 +118,14 @@
     .input-row { display:flex; gap:8px; flex-wrap:wrap; }
     .input-row input { flex:1; min-width:180px; padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); }
     #commentsList > div { color: var(--text); }
-    #commentForm input[type="file"] { color: var(--muted); }
+    #commentForm input[type="file"] { color: var(--muted); } 
+    /* أحدث الفصول: كرت واحد بعرض كامل */
+    .latest-grid { grid-template-columns: 1fr; margin-bottom: 0; }
+    #app { margin-bottom: 0; }
+
+    /* الصندوق السفلي: نفس خلفية وحدود البحث والفلتر */
+    .welcome-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .welcome-wrap { margin-top: 14px; }
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -171,34 +178,8 @@
     </div>
   </div>
 
-<div class="container">
-  <div class="chapters-panel" style="direction:rtl; text-align:center; line-height:1.9; color:var(--muted);">
-
-    <p style="margin-bottom: 10px;">
-      في الثقافة الآسيوية، يرمز <b style="color:var(--text);">«يُوَان»</b> إلى الخيط الخفي الذي يربط الأرواح، والشرارة التي تصنع كل بداية...
-    </p>
-    <p style="margin-bottom: 10px;">
-      ومن هنا انطلقت منصتنا للويب تون؛ بوابتك القادمة لعوالم لا تنتهي من الشغف والخيال! ✨
-    </p>
-
-    <div style="margin: 12px 0; opacity: 0.7;">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>
-
-    <p style="margin-bottom: 4px;"><b style="color:var(--text);">تعليمات:</b></p>
-    <ul style="list-style: none; padding: 0; margin: 0 0 14px 0;">
-      <li>• عدم نشر الموقع في السوشال ميديا.</li>
-      <li>• عدم أخذ ترجماتي ونشرها في مكان آخر.</li>
-    </ul>
-
-    <div style="margin: 12px 0; opacity: 0.7;">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>
-
-    <p style="margin-bottom: 12px;">
-      أتمنى لكم قراءة ممتعة<br>
-      رأيكم يهمني.
-    </p>
-
-    <p dir="ltr" style="font-style: italic; font-size: 0.9em; opacity: 0.85; margin: 0;">
-      Where destiny meets passion, and unforgettable stories begin! ✨
-    </p>
+<div class="container welcome-wrap">
+  <div class="chapters-panel welcome-card" style="direction:rtl; text-align:center; line-height:1.9; color:var(--muted);">
 
   </div>
 </div>
