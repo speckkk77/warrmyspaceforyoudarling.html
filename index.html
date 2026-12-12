@@ -939,29 +939,34 @@
       if (saveData(db)) renderAdmin();
     }
 
-    async function addManhwa(e) {
-      e.preventDefault();
-      await withBusy(e.target, async () => {
-        const genres = readGenres(e.target);
-        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
-        const file = $("mCoverFile").files[0];
-        const cover = file ? await compressImage(file, 600) : $("mCoverUrl").value.trim();
-        if (!cover) return alert("ارفعي صورة الغلاف أو ضعي رابطها.");
+   async function addManhwa(e) {
+  e.preventDefault();
+  await withBusy(e.target, async () => {
+    const genres = readGenres(e.target);
+    if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
 
-        const db = loadData();
-        const id = "m_" + Date.now();
-        db.manhwas.push({
-          id, titleAr: $("mTitleAr").value.trim(), titleEn: $("mTitleEn").value.trim(),
-          type: $("mType").value, genres, status: $("mStatus").value,
-          cover, story: $("mStory").value.trim(), chapters: []
-        });
-        if (saveData(db)) {
-          selectedEditId = id;
-          alert("تمت إضافة المانهوا بنجاح!");
-          renderAdmin();
-        }
-      });
+    const urls = $("mCoverUrls").value.split("\n").map(u => u.trim()).filter(Boolean);
+    const files = Array.from($("mCoverFiles").files);
+    const covers = [...urls];
+    for (const f of files) covers.push(await compressImage(f, 600));
+    const finalCovers = covers.slice(0, 4);
+    if (!finalCovers.length) return alert("ارفعي صورة غلاف واحدة على الأقل أو ضعي رابطها.");
+
+    const db = loadData();
+    const id = "m_" + Date.now();
+    db.manhwas.push({
+      id, titleAr: $("mTitleAr").value.trim(), titleEn: $("mTitleEn").value.trim(),
+      type: $("mType").value, genres, status: $("mStatus").value,
+      cover: finalCovers[0], covers: finalCovers,
+      story: $("mStory").value.trim(), chapters: []
+    });
+    if (saveData(db)) {
+      selectedEditId = id;
+      alert("تمت إضافة المانهوا بنجاح!");
+      renderAdmin();
     }
+  });
+}
 
     async function saveManhwaEdit(e) {
       e.preventDefault();
