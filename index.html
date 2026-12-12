@@ -662,88 +662,65 @@
         : `<p class="empty">لا توجد فصول بعد.</p>`;
     }
 
-    function renderManhwa() {
-      const db = loadData();
-      const m = db.manhwas.find(x => x.id === currentView.manhwaId);
-      if (!m) return goHome();
-      const following = !!loadFollows()[m.id];
-
-      $("app").innerHTML = `
-        <div style="margin-bottom:14px;">
-          <button class="btn secondary" onclick="goHome()">← العودة إلى المانهوات</button>
-        </div>
-        <div class="details-box">
-          <img class="details-cover" src="${m.cover}" alt="${esc(m.titleAr)}" />
-          <div class="details-info">
-            <h1>${esc(m.titleAr)}</h1>
-            <div class="en-font" style="color:var(--muted); margin-bottom:12px;">${esc(m.titleEn)}</div>
-            <div class="meta-tags">
-              <span class="tag">${esc(m.type)}</span>
-              <span class="tag">${esc(m.status)}</span>
-              <span class="tag">عدد الفصول: ${m.chapters.length}</span>
-            </div>
-            <div class="meta-tags">
-              ${m.genres.map(g => `<button class="tag" data-filter-key="cat" data-filter-val="${esc(g)}">${esc(g)}</button>`).join("")}
-            </div>
-            <div style="margin-bottom:12px;">
-              <button class="btn ${following ? "secondary" : ""}" onclick="toggleFollow('${m.id}')">
-                ${following ? "إلغاء المتابعة" : "متابعة المانهوا"}
-              </button>
-            </div>
-            <p class="story-text">${esc(m.story)}</p>
-          </div>
-        </div>
-        <div class="chapters-panel">
-          <h3 class="section-title">قائمة الفصول (من الأول إلى الأخير)</h3>
-          ${m.chapters.length ? m.chapters.map((ch, i) => `
-            <div class="chapter-item" onclick="openChapter('${m.id}', ${i})">
-              <span style="font-weight:700;">${esc(ch.title)}</span>
-              <span class="badge">قراءة الفصل</span>
-            </div>`).join("") : `<p class="empty">لا توجد فصول مضافة بعد.</p>`}
-        </div>`;
-    }
-
     function renderReader() {
-      const db = loadData();
-      const m = db.manhwas.find(x => x.id === currentView.manhwaId);
-      if (!m) return goHome();
-      const idx = currentView.chapterIndex;
-      const ch = m.chapters[idx];
-      if (!ch) return openManhwa(m.id);
+  const db = loadData();
+  const m = db.manhwas.find(x => x.id === currentView.manhwaId);
+  if (!m) return goHome();
+  const idx = currentView.chapterIndex;
+  const ch = m.chapters[idx];
+  if (!ch) return openManhwa(m.id);
+  const key = chapterKey(m.id, idx);
 
-      const navBtns = `
-        ${idx > 0 ? `<button class="btn secondary" onclick="openChapter('${m.id}', ${idx - 1})">الفصل السابق</button>` : ""}
-        ${idx < m.chapters.length - 1 ? `<button class="btn" onclick="openChapter('${m.id}', ${idx + 1})">الفصل التالي</button>` : ""}`;
+  const navBtns = `
+    ${idx > 0 ? `<button class="btn secondary" onclick="openChapter('${m.id}', ${idx - 1})">الفصل السابق</button>` : ""}
+    ${idx < m.chapters.length - 1 ? `<button class="btn" onclick="openChapter('${m.id}', ${idx + 1})">الفصل التالي</button>` : ""}`;
 
-      $("app").innerHTML = `
-        <div class="reader-shell">
-          <div class="reader-bar">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة المانهوا</button>
-              <button class="btn" onclick="toggleMode()">
-                ${readerMode === "vertical" ? "تبديل إلى: قراءة أفقية" : "تبديل إلى: تمرير عمودي"}
-              </button>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
+  $("app").innerHTML = `
+    <div class="reader-shell">
+      <div class="reader-bar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة المانهوا</button>
+          <button class="btn" onclick="toggleMode()">
+            ${readerMode === "vertical" ? "تبديل إلى: قراءة أفقية" : "تبديل إلى: تمرير عمودي"}
+          </button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
+      </div>
+      <div style="text-align:center; margin-bottom:14px;">
+        <h2 style="font-size:1.15rem;">${esc(m.titleAr)} — ${esc(ch.title)}</h2>
+      </div>
+      <div class="reader-pages ${readerMode}" id="readerPages">
+        ${ch.pages.map((src, i) => `
+          <img src="${src}" class="${readerMode === "horizontal" && i === slideIndex ? "current-slide" : ""}" />`).join("")}
+      </div>
+      <div class="slide-nav">
+        <button class="btn" onclick="changeSlide(-1, ${ch.pages.length})">الصفحة السابقة</button>
+        <span id="slideCounter">${slideIndex + 1} / ${ch.pages.length}</span>
+        <button class="btn" onclick="changeSlide(1, ${ch.pages.length})">الصفحة التالية</button>
+      </div>
+
+      <div class="chapters-panel" style="margin-top:24px;">
+        <h3 class="sub">التعليقات</h3>
+        <div id="commentAuth"></div>
+        <div id="commentForm" style="margin-top:12px; display:none;">
+          <textarea id="commentText" rows="3" placeholder="اكتبي تعليقك"
+            style="width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px;"></textarea>
+          <div class="input-row" style="margin-top:8px; align-items:center;">
+            <input type="file" id="commentFile" accept="image/*" />
+            <button class="btn" onclick="sendChapterComment('${key}')">إرسال</button>
           </div>
-          <div style="text-align:center; margin-bottom:14px;">
-            <h2 style="font-size:1.15rem;">${esc(m.titleAr)} — ${esc(ch.title)}</h2>
-          </div>
-          <div class="reader-pages ${readerMode}" id="readerPages">
-            ${ch.pages.map((src, i) => `
-              <img src="${src}" class="${readerMode === "horizontal" && i === slideIndex ? "current-slide" : ""}" />`).join("")}
-          </div>
-          <div class="slide-nav">
-            <button class="btn" onclick="changeSlide(-1, ${ch.pages.length})">الصفحة السابقة</button>
-            <span id="slideCounter">${slideIndex + 1} / ${ch.pages.length}</span>
-            <button class="btn" onclick="changeSlide(1, ${ch.pages.length})">الصفحة التالية</button>
-          </div>
-          <div class="reader-bar" style="margin-top:20px;">
-            <button class="btn secondary" onclick="openManhwa('${m.id}')">الرجوع إلى صفحة المانهوا</button>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
-          </div>
-        </div>`;
-    }
+        </div>
+        <div id="commentsList" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="reader-bar" style="margin-top:20px;">
+        <button class="btn secondary" onclick="openManhwa('${m.id}')">الرجوع إلى صفحة المانهوا</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
+      </div>
+    </div>`;
+
+  setupComments(key);
+}
 
     function toggleMode() {
       readerMode = readerMode === "vertical" ? "horizontal" : "vertical";
