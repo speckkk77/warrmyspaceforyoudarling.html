@@ -140,9 +140,10 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
- 
-  </div>
-</div>
+    /* الهيدر يختفي أثناء القراءة */
+    .navbar { transition: transform .3s ease; }
+    .navbar.hidden { transform: translateY(-100%); }
+</style>
   </style>
 </head>
 <body oncontextmenu="return false;">
