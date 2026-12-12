@@ -845,8 +845,8 @@
             <div class="field"><label>الحالة</label><select id="mStatus">${opts(STATUSES, "مستمرة")}</select></div>
             <div class="field" style="grid-column:1/-1;"><label>التصنيفات</label>
               <div class="check-grid">${genreChecks()}</div></div>
-            <div class="field"><label>رفع صورة الغلاف من الجهاز</label><input type="file" id="mCoverFile" accept="image/*" /></div>
-            <div class="field"><label>أو رابط صورة الغلاف</label><input id="mCoverUrl" placeholder="https://..." /></div>
+            <div class="field" style="grid-column:1/-1;"><label>صور الغلاف من الجهاز (حتى 4)</label><input type="file" id="mCoverFiles" accept="image/*" multiple /></div>
+<div class="field" style="grid-column:1/-1;"><label>أو روابط صور الغلاف (كل رابط في سطر، حتى 4)</label><textarea id="mCoverUrls" rows="3" placeholder="https://..."></textarea></div>
             <div class="field" style="grid-column:1/-1;"><label>القصة والوصف</label>
               <textarea id="mStory" rows="3" required></textarea></div>
             <div style="grid-column:1/-1;"><button class="btn" type="submit">حفظ المانهوا</button></div>
