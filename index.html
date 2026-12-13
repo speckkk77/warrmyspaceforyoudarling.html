@@ -1041,37 +1041,38 @@
     }
 
     /* ---------- المانهوات ---------- */
-    async function addManhwa(e) {
-      e.preventDefault();
-      await withBusy(e.target, async () => {
-        const genres = readGenres(e.target);
-        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
+   async function addManhwa(e) {
+  e.preventDefault();
+  await withBusy(e.target, async () => {
+    const genres = readGenres(e.target);
+    if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
 
-        const covers = $("mCoverUrls").value.split("\n").map(u => u.trim()).filter(Boolean);
-        for (const f of $("mCoverFiles").files) covers.push(await uploadImg(await compressBlob(f, 600)));
-        const finalCovers = covers.slice(0, 4);
-        if (!finalCovers.length) return alert("ارفعي صورة غلاف واحدة على الأقل أو ضعي رابطها.");
+    const covers = cleanUrls($("mCoverUrls").value);
+    for (const f of $("mCoverFiles").files) covers.push(await uploadImg(await compressBlob(f, 600)));
+    const finalCovers = covers.slice(0, 4);
+    if (!finalCovers.length) return alert("ارفعي صورة غلاف واحدة على الأقل أو ضعي رابطها.");
 
-        const id = "m_" + Date.now();
-        const { error } = await sb.from("manhwas").insert({
-          id,
-          title_ar: $("mTitleAr").value.trim(),
-          title_en: $("mTitleEn").value.trim(),
-          type: $("mType").value,
-          status: $("mStatus").value,
-          genres,
-          covers: finalCovers,
-          story: $("mStory").value.trim()
-        });
-        if (error) throw error;
+    const { data: created, error } = await sb.from("manhwas").insert({
+      title_ar: $("mTitleAr").value.trim(),
+      title_en: $("mTitleEn").value.trim(),
+      type: $("mType").value,
+      status: $("mStatus").value,
+      genres,
+      covers: finalCovers,
+      story: $("mStory").value.trim()
+    }).select("id").single();
+    if (error) throw error;
 
-        await fetchAll();
-        selectedEditId = id;
-        alert("تمت إضافة المانهوا بنجاح!");
-        renderAdmin();
-      });
-    }
+    await fetchAll();
+    selectedEditId = created.id;
+    alert("تمت إضافة المانهوا بنجاح!");
+    renderAdmin();
+  });
+}
 
+function cleanUrls(text) {
+  return text.split("\n").map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
+}
     async function saveManhwaEdit(e) {
       e.preventDefault();
       await withBusy(e.target, async () => {
