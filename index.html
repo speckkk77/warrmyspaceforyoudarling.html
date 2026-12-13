@@ -118,7 +118,8 @@
     .input-row { display:flex; gap:8px; flex-wrap:wrap; }
     .input-row input { flex:1; min-width:180px; padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); }
     #commentsList > div { color: var(--text); }
-    #commentForm input[type="file"] { color: var(--muted); } 
+    #commentForm input[type="file"] { color: var(--muted); }
+
     /* أحدث الفصول: كرت واحد بعرض كامل */
     .latest-grid { grid-template-columns: 1fr; margin-bottom: 0; }
     #app { margin-bottom: 0; }
@@ -126,22 +127,23 @@
     /* الصندوق السفلي: نفس خلفية وحدود البحث والفلتر */
     .welcome-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
     .welcome-wrap { margin-top: 14px; }
-   
+
     /* زر اقرأ: خانة خاصة به */
-.latest-card .badge {
-  display: inline-block;
-  min-width: 64px;
-  text-align: center;
-  padding: 8px 16px;
-  margin-inline-start: 16px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--bg);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-    /* الهيدر يختفي أثناء القراءة */
-    .navbar { transition: transform .3s ease; }
+    .latest-card .badge {
+      display: inline-block;
+      min-width: 64px;
+      text-align: center;
+      padding: 8px 16px;
+      margin-inline-start: 16px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--bg);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* الهيدر يختفي أثناء القراءة (حركة أنعم وأبطأ) */
+    .navbar { transition: transform .55s cubic-bezier(.4,0,.2,1); }
     .navbar.hidden { transform: translateY(-100%); }
   </style>
 </head>
@@ -195,44 +197,44 @@
     </div>
   </div>
 
-   <div class="container welcom-wrap">
-  <div class="chapters-panel" style="direction:rtl; text-align:center; line-height:1.9; color:var(--muted);">
+  <!-- الصندوق السفلي -->
+  <div class="container welcome-wrap">
+    <div class="chapters-panel welcome-card" style="direction:rtl; text-align:center; line-height:1.9; color:var(--muted);">
 
-    <p style="margin-bottom: 10px;">
-      في الثقافة الآسيوية، يرمز <b style="color:var(--text);">«يُوَان»</b> إلى الخيط الخفي الذي يربط الأرواح، والشرارة التي تصنع كل بداية...
-    </p>
-    <p style="margin-bottom: 10px;">
-      ومن هنا انطلقت منصتنا للويب تون؛ بوابتك القادمة لعوالم لا تنتهي من الشغف والخيال! ✨
-    </p>
+      <p style="margin-bottom: 10px;">
+        في الثقافة الآسيوية، يرمز <b style="color:var(--text);">«يُوَان»</b> إلى الخيط الخفي الذي يربط الأرواح، والشرارة التي تصنع كل بداية...
+      </p>
+      <p style="margin-bottom: 10px;">
+        ومن هنا انطلقت منصتنا للويب تون؛ بوابتك القادمة لعوالم لا تنتهي من الشغف والخيال! ✨
+      </p>
 
-    <div style="margin: 12px 0; opacity: 0.7;">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>
+      <div style="margin: 12px 0; opacity: 0.7;">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>
 
-    <p style="margin-bottom: 4px;"><b style="color:var(--text);">تعليمات:</b></p>
-    <ul style="list-style: none; padding: 0; margin: 0 0 14px 0;">
-      <li>• عدم نشر الموقع في السوشال ميديا.</li>
-      <li>• عدم أخذ ترجماتي ونشرها في مكان آخر.</li>
-    </ul>
+      <p style="margin-bottom: 4px;"><b style="color:var(--text);">تعليمات:</b></p>
+      <ul style="list-style: none; padding: 0; margin: 0 0 14px 0;">
+        <li>• عدم نشر الموقع في السوشال ميديا.</li>
+        <li>• عدم أخذ ترجماتي ونشرها في مكان آخر.</li>
+      </ul>
 
-    <div style="margin: 12px 0; opacity: 0.7;">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>
+      <div style="margin: 12px 0; opacity: 0.7;">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>
 
-    <p style="margin-bottom: 12px;">
-      أتمنى لكم قراءة ممتعة<br>
-      رأيكم يهمني.
-    </p>
+      <p style="margin-bottom: 12px;">
+        أتمنى لكم قراءة ممتعة<br>
+        رأيكم يهمني.
+      </p>
 
-    <p dir="ltr" style="font-style: italic; font-size: 0.9em; opacity: 0.85; margin: 0;">
-      Where destiny meets passion, and unforgettable stories begin! ✨
-    </p>
-    <p dir="ltr" style="display:flex; justify-content:center; gap:10px; margin:14px 0 0 0;">
-  
-      <a href="https://www.instagram.com/huan.2l" target="_blank" rel="noopener noreferrer" aria-label="Instagram" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--text);">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>
-      </a>
-    </p>
+      <p dir="ltr" style="font-style: italic; font-size: 0.9em; opacity: 0.85; margin: 0;">
+        Where destiny meets passion, and unforgettable stories begin! ✨
+      </p>
 
+      <p dir="ltr" style="display:flex; justify-content:center; gap:10px; margin:14px 0 0 0;">
+        <a href="https://www.instagram.com/huan.2l" target="_blank" rel="noopener noreferrer" aria-label="Instagram" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--text);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>
+        </a>
+      </p>
+
+    </div>
   </div>
-</div>
-
 
   <!-- Supabase JS client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -285,9 +287,10 @@
     let filters = { search: "", type: "", status: "", cat: "" };
 
     /* ---------- Helpers ---------- */
-   function displayName(u) {
-  return u?.user_metadata?.username || (u?.email || "").split("@")[0];
-} function esc(s) {
+    function displayName(u) {
+      return u?.user_metadata?.username || (u?.email || "").split("@")[0];
+    }
+    function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c =>
         ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
@@ -363,15 +366,6 @@
     function loadUser() { return readJSON(KEYS.user, { name: "" }); }
     function loadFollows() { return readJSON(KEYS.follows, {}); }
     function loadHistory() { return readJSON(KEYS.history, {}); }
-
-    function saveVisitorName(e) {
-      e.preventDefault();
-      const name = $("userNameInput").value.trim();
-      if (!name) return;
-      writeJSON(KEYS.user, { name });
-      updateProfileBtn();
-      renderProfile();
-    }
 
     function clearMyData() {
       if (!confirm("هل أنتِ متأكدة من مسح اسمك ومتابعاتك وسجل قراءتك؟")) return;
@@ -482,29 +476,28 @@
             <span><strong>${esc(m.titleAr)}</strong><br><span class="muted" style="font-size:.8rem;">${newCount} فصل جديد</span></span>
             <span class="badge">عرض</span>
           </div>`;
-        }).join("") : `<p class="empty"> لا توجد فصول جديدة في المفضلة .</p>`;
+        }).join("") : `<p class="empty">لا توجد فصول جديدة في ما تتابعينه.</p>`;
       }
 
       $("profileContent").innerHTML = `
-        <h3 class="sub">أهلاً، ${esc(user.name)}</h3>
+        <div style="margin-bottom:12px;">
+          <div class="muted" style="font-size:.8rem;">User</div>
+          <h3 class="sub" style="margin:2px 0;">${esc(user.name)}</h3>
+          <div class="muted en-font" style="font-size:.85rem;">${esc(user.email || "")}</div>
+        </div>
+        <div style="margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
+          <input id="editUsername" placeholder="اسم المستخدم الجديد" maxlength="30" value="${esc(user.name)}" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
+          <input id="editPass" type="password" placeholder="كلمة مرور جديدة (اتركيها فاضية إذا ما تبين تغيرينها)" autocomplete="new-password" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
+          <button class="btn" onclick="saveAccountEdits()">حفظ التعديلات</button>
+        </div>
         <div class="tabs">
           ${tabs.map(([k, l]) => `<button class="tab ${profileTab === k ? "active" : ""}" onclick="setProfileTab('${k}')">${l}</button>`).join("")}
         </div>
         ${body}
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
           <button class="btn secondary" onclick="accountSignOut()">تسجيل الخروج</button>
-          <button class="btn danger" onclick="clearMyData()">مسح البيانات </button>
+          <button class="btn danger" onclick="clearMyData()">مسح بياناتي</button>
         </div>`;
-    }
-<div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
-  <input id="editUsername" placeholder="اسم المستخدم الجديد" maxlength="30" value="${esc(user.name)}" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
-  <input id="editPass" type="password" placeholder="كلمة مرور جديدة (اتركيها فاضية إذا ما تبين تغيرينها)" autocomplete="new-password" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
-  <button class="btn" onclick="saveAccountEdits()">حفظ التعديلات</button>
-</div>
-    function changeVisitorName() {
-      writeJSON(KEYS.user, { name: "" });
-      updateProfileBtn();
-      renderProfile();
     }
 
     /* ---------- Navigation ---------- */
@@ -559,7 +552,7 @@
       if (!sb) return;
       const { data } = await sb.auth.getSession();
       const u = data?.session?.user;
-      if (u) writeJSON(KEYS.user, { name: u.email.split("@")[0], email: u.email });
+      if (u) writeJSON(KEYS.user, { name: displayName(u), email: u.email });
       else localStorage.removeItem(KEYS.user);
       setOwnerUI(await isOwnerUser(u));
     }
@@ -814,7 +807,7 @@
           </div>
 
           <div class="reader-bar" style="margin-top:20px;">
-            <button class="btn secondary" onclick="openManhwa('${m.id}')">الرجوع إلى صفحة الرئيسة</button>
+            <button class="btn secondary" onclick="goHome()">الرجوع إلى صفحة الرئيسية</button>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
           </div>
         </div>`;
@@ -860,8 +853,8 @@
 
       $("app").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
-          <h2 class="section-title" style="margin:0;">لوحة تحكم المالك</h2>
-          <button class="btn danger" onclick="logoutOwner()">خروج من وضع المالك</button>
+          <h2 class="section-title" style="margin:0;">لوحة تحكم المالكة</h2>
+          <button class="btn danger" onclick="logoutOwner()">خروج من وضع المالكة</button>
         </div>
 
         <div class="admin-card">
@@ -1124,7 +1117,7 @@
     async function setupComments(key) {
       const user = await getReaderUser();
       $("commentAuth").innerHTML = user
-        ? `<p class="muted" style="font-size:.85rem;">تعلّقين باسم: ${esc(user.email.split("@")[0])}</p>`
+        ? `<p class="muted" style="font-size:.85rem;">تعلّقين باسم: ${esc(displayName(user))}</p>`
         : `<p class="muted" style="font-size:.85rem;">سجّلي دخولك من "حسابي" أعلى الصفحة لتتمكني من التعليق.</p>`;
       $("commentForm").style.display = user ? "block" : "none";
       renderChapterComments(key);
@@ -1146,7 +1139,7 @@
         image_url = sb.storage.from("comment-images").getPublicUrl(path).data.publicUrl;
       }
 
-      const username = user.email.split("@")[0];
+      const username = displayName(user);
       const { error } = await sb.from("comments").insert({ chapter: key, body: text || null, image_url, username });
       if (error) return alert("فشل إرسال التعليق: " + error.message);
 
@@ -1156,56 +1149,64 @@
     }
 
     /* ---------- Account (visitor login by email) ---------- */
-   function accountFormHTML() {
-  return `
-    <h3 class="sub">تسجيل الدخول</h3>
-    <p class="muted" style="margin-bottom:12px; font-size:.9rem;">
-      سجّل بالبريد وكلمة المرور. تُحفظ متابعاتك وسجل قراءتك باسم حسابك.
-    </p>
-    <div class="field"><input id="accUsername" placeholder="اسم المستخدم (يظهر في التعليقات)" maxlength="30" /></div>
-    <div class="field"><input id="accEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" /></div>
-    <div class="field" style="margin-top:8px;"><input id="accPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" /></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-      <button class="btn" onclick="accountSignIn()">دخول</button>
-      <button class="btn secondary" onclick="accountSignUp()">حساب جديد</button>
-    </div>`;
-}
+    function accountFormHTML() {
+      return `
+        <h3 class="sub">تسجيل الدخول</h3>
+        <p class="muted" style="margin-bottom:12px; font-size:.9rem;">
+          سجّلي بالبريد وكلمة المرور. تُحفظ متابعاتك وسجل قراءتك باسم حسابك.
+        </p>
+        <div class="field"><input id="accUsername" placeholder="اسم المستخدم (يظهر في التعليقات)" maxlength="30" /></div>
+        <div class="field"><input id="accEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" /></div>
+        <div class="field" style="margin-top:8px;"><input id="accPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" /></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn" onclick="accountSignIn()">دخول</button>
+          <button class="btn secondary" onclick="accountSignUp()">حساب جديد</button>
+        </div>`;
+    }
+
     async function saveAccountEdits() {
-  const username = $("editUsername").value.trim();
-  const password = $("editPass").value;
-  if (!username) return alert("اكتبي اسم المستخدم.");
-  if (password && password.length < 6) return alert("كلمة المرور 6 أحرف على الأقل.");
+      const username = $("editUsername").value.trim();
+      const password = $("editPass").value;
+      if (!username) return alert("اكتبي اسم المستخدم.");
+      if (password && password.length < 6) return alert("كلمة المرور 6 أحرف على الأقل.");
 
-  const payload = { data: { username } };
-  if (password) payload.password = password;
+      const payload = { data: { username } };
+      if (password) payload.password = password;
 
-  const { error } = await sb.auth.updateUser(payload);
-  if (error) return alert("خطأ: " + error.message);
+      const { error } = await sb.auth.updateUser(payload);
+      if (error) return alert("خطأ: " + error.message);
 
-  const { data } = await sb.auth.getUser();
-  writeJSON(KEYS.user, { name: displayName(data.user), email: data.user.email });
-  $("editPass").value = "";
-  alert("تم حفظ التعديلات!");
-  updateProfileBtn();
-  renderProfile();
-}
+      const { data } = await sb.auth.getUser();
+      writeJSON(KEYS.user, { name: displayName(data.user), email: data.user.email });
+      $("editPass").value = "";
+      alert("تم حفظ التعديلات!");
+      updateProfileBtn();
+      renderProfile();
+    }
+
     async function accountSignIn() {
       const email = $("accEmail").value.trim();
       const password = $("accPass").value;
       if (!email || !password) return alert("أدخلي البريد وكلمة المرور.");
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return alert("فشل الدخول: " + error.message);
-      writeJSON(KEYS.user, { name: data.user.email.split("@")[0], email: data.user.email });
+      writeJSON(KEYS.user, { name: displayName(data.user), email: data.user.email });
       setOwnerUI(await isOwnerUser(data.user));
       updateProfileBtn();
       renderProfile();
     }
 
     async function accountSignUp() {
+      const username = $("accUsername").value.trim();
       const email = $("accEmail").value.trim();
       const password = $("accPass").value;
+      if (!username) return alert("اكتبي اسم المستخدم.");
       if (!email || password.length < 6) return alert("أدخلي البريد وكلمة مرور 6 أحرف على الأقل.");
-      const { error } = await sb.auth.signUp({ email, password });
+      const { error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { username } }
+      });
       if (error) return alert("خطأ: " + error.message);
       alert("تم إنشاء الحساب. سجّلي دخولك الآن.");
     }
@@ -1225,17 +1226,19 @@
       await initAuth();
       render();
     })();
+
+    /* ---------- الهيدر: يختفي عند النزول ويرجع عند الرفع ---------- */
     (function () {
-  let lastY = window.scrollY;
-  const nav = document.querySelector(".navbar");
-  window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    if (y < 80) nav.classList.remove("hidden");
-    else if (y > lastY + 5) nav.classList.add("hidden");
-    else if (y < lastY - 5) nav.classList.remove("hidden");
-    lastY = y;
-  }, { passive: true });
-})();
+      let lastY = window.scrollY;
+      const nav = document.querySelector(".navbar");
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        if (y < 80) nav.classList.remove("hidden");
+        else if (y > lastY + 12) nav.classList.add("hidden");
+        else if (y < lastY - 12) nav.classList.remove("hidden");
+        lastY = y;
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>
