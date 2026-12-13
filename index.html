@@ -1003,27 +1003,7 @@
     }
 
     /* ---------- التصنيفات (Supabase) ---------- */
-    asyncasync function addCategory(e) {
-  e.preventDefault();
-  const name = $("newCatInput").value.trim();
-  if (!name) return;
-
-  const { data: exists } = await sb.from("categories")
-    .select("name").eq("name", name).maybeSingle();
-  if (exists) {
-    alert("هذا التصنيف موجود مسبقاً.");
-    return;
-  }
-
-  const { error } = await sb.from("categories").insert({
-    name, position: DATA.categories.length + 1
-  });
-  if (error) return alert("فشل الإضافة: " + error.message);
-
-  $("newCatInput").value = "";
-  await fetchAll();
-  renderAdmin();
-} function addCategory(e) {
+    async function addCategory(e) {
       e.preventDefault();
       const name = $("newCatInput").value.trim();
       if (!name) return;
@@ -1124,55 +1104,38 @@
     }
 
     /* ---------- الفصول (Supabase) ---------- */
-  function fileKind(f) {
-  const n = f.name.toLowerCase();
-  if (f.type === "application/pdf" || n.endsWith(".pdf")) return "pdf";
-  if (f.type.includes("zip") || n.endsWith(".zip")) return "zip";
-  if (f.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|heic)$/.test(n)) return "image";
-  return "other";
-}
+    async function addChapter(e) {
+      e.preventDefault();
+      await withBusy(e.target, async () => {
+        const manhwaId = $("cManhwaSelect").value;
+        const m = DATA.manhwas.find(x => x.id === manhwaId);
+        if (!m) return alert("اختاري المانهوا أولاً.");
+        const title = $("cTitle").value.trim();
 
-async function addChapter(e) {
-  e.preventDefault();
-  await withBusy(e.target, async () => {
-    const manhwaId = $("cManhwaSelect").value;
-    const m = DATA.manhwas.find(x => x.id === manhwaId);
-    if (!m) return alert("اختاري المانهوا أولاً.");
-    const title = $("cTitle").value.trim();
+        const pages = $("cPageUrls").value.split("\n").map(u => u.trim()).filter(Boolean);
+        for (const f of $("cPageFiles").files) {
+          const ext = f.name.split(".").pop().toLowerCase();
+          if (ext === "pdf") {
+            for (const b of await pdfToBlobs(f)) pages.push(await uploadImg(b));
+          } else if (ext === "zip") {
+            for (const b of await zipToBlobs(f)) pages.push(await uploadImg(b));
+          } else if (f.type.startsWith("image/")) {
+            pages.push(await uploadImg(await compressBlob(f, 1000)));
+          }
+        }
+        if (!pages.length) return alert("ارفعي صور الفصل أو ضعي روابطها.");
 
-    const pages = $("cPageUrls").value.split("\n").map(u => u.trim()).filter(Boolean);
-    const skipped = [];
+        const { error } = await sb.from("chapters").insert({
+          manhwa_id: manhwaId, position: m.chapters.length + 1, title, pages
+        });
+        if (error) throw error;
 
-    for (const f of $("cPageFiles").files) {
-      const kind = fileKind(f);
-      if (kind === "pdf") {
-        for (const b of await pdfToBlobs(f)) pages.push(await uploadImg(b));
-      } else if (kind === "zip") {
-        for (const b of await zipToBlobs(f)) pages.push(await uploadImg(b));
-      } else if (kind === "image") {
-        let blob;
-        try { blob = await compressBlob(f, 1000); }
-        catch (err) { blob = f; } // إذا فشل الضغط نرفع الملف الأصلي
-        pages.push(await uploadImg(blob));
-      } else {
-        skipped.push(f.name);
-      }
+        await fetchAll();
+        selectedEditId = manhwaId;
+        alert("تم نشر الفصل بنجاح!");
+        renderAdmin();
+      });
     }
-
-    if (skipped.length) alert("هذي الملفات ما انرفعت لأن نوعها غير مدعوم:\n" + skipped.join("\n"));
-    if (!pages.length) return alert("ارفعي صور الفصل أو ضعي روابطها.");
-
-    const { error } = await sb.from("chapters").insert({
-      manhwa_id: manhwaId, position: m.chapters.length + 1, title, pages
-    });
-    if (error) throw error;
-
-    await fetchAll();
-    selectedEditId = manhwaId;
-    alert("تم نشر الفصل بنجاح!");
-    renderAdmin();
-  });
-}
 
     async function deleteChapter(manhwaId, idx) {
       if (!confirm("هل أنتِ متأكدة من حذف هذا الفصل؟")) return;
