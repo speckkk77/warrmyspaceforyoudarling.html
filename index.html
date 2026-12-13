@@ -1003,7 +1003,27 @@
     }
 
     /* ---------- التصنيفات (Supabase) ---------- */
-    async function addCategory(e) {
+    asyncasync function addCategory(e) {
+  e.preventDefault();
+  const name = $("newCatInput").value.trim();
+  if (!name) return;
+
+  const { data: exists } = await sb.from("categories")
+    .select("name").eq("name", name).maybeSingle();
+  if (exists) {
+    alert("هذا التصنيف موجود مسبقاً.");
+    return;
+  }
+
+  const { error } = await sb.from("categories").insert({
+    name, position: DATA.categories.length + 1
+  });
+  if (error) return alert("فشل الإضافة: " + error.message);
+
+  $("newCatInput").value = "";
+  await fetchAll();
+  renderAdmin();
+} function addCategory(e) {
       e.preventDefault();
       const name = $("newCatInput").value.trim();
       if (!name) return;
