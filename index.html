@@ -318,6 +318,7 @@
         img.src = url;
       });
     }
+  
     async function withBusy(form, fn) {
       const btn = form.querySelector('button[type="submit"]');
       const old = btn.textContent;
@@ -1240,5 +1241,9 @@
       }, { passive: true });
     })();
   </script>
+  <input type="file" id="chapterFiles" multiple accept=".pdf,.zip,.txt,image/*">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
 </body>
 </html>
