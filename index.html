@@ -139,8 +139,9 @@
       flex-shrink: 0;
     }
 
-    .navbar { transition: transform .55s cubic-bezier(.4,0,.2,1); }
+    .navbar { transition: transform .8s ease-in-out; }
     .navbar.hidden { transform: translateY(-100%); }
+    body.reading .navbar { display: none; }
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -163,7 +164,6 @@
 
   <main class="container" id="app"></main>
 
-  <!-- Visitor profile -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-box">
       <div id="profileContent"></div>
@@ -173,7 +173,6 @@
     </div>
   </div>
 
-  <!-- Owner login (Supabase Auth) -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-box" style="max-width:380px;">
       <h3 class="sub">دخول المالكة</h3>
@@ -193,7 +192,6 @@
     </div>
   </div>
 
-  <!-- الصندوق السفلي -->
   <div class="container welcome-wrap">
     <div class="chapters-panel welcome-card" style="direction:rtl; text-align:center; line-height:1.9; color:var(--muted);">
 
@@ -232,9 +230,7 @@
     </div>
   </div>
 
-  <!-- Supabase JS client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- PDF و ZIP -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script>pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
@@ -262,7 +258,6 @@
       follows: "manhwa_empire_follows"
     };
 
-    // البيانات تُجلب من Supabase
     let DATA = { categories: [], manhwas: [] };
     let SETTINGS = { siteName: "مكتبة المانهوا", fontAr: "Cairo", fontEn: "Poppins" };
 
@@ -301,7 +296,7 @@
     function closeModal(id) { $(id).style.display = "none"; }
     function openModal(id) { $(id).style.display = "flex"; }
 
-    /* ---------- الصور: ضغط ورفع ---------- */
+    /* ---------- الصور والملفات ---------- */
     function compressBlob(file, maxW = 800, quality = 0.8) {
       return new Promise((res, rej) => {
         const img = new Image(), url = URL.createObjectURL(file);
@@ -330,7 +325,6 @@
       return new Promise(r => c.toBlob(r, "image/jpeg", q));
     }
 
-    // كل صفحة PDF تتحول لصورة
     async function pdfToBlobs(file) {
       const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       const out = [];
@@ -345,28 +339,46 @@
       return out;
     }
 
-    // الصور داخل ملف ZIP بالترتيب
+    function mimeOf(name) {
+      if (/\.png$/i.test(name)) return "image/png";
+      if (/\.webp$/i.test(name)) return "image/webp";
+      if (/\.gif$/i.test(name)) return "image/gif";
+      return "image/jpeg";
+    }
+
     async function zipToBlobs(file) {
       const zip = await JSZip.loadAsync(file);
       const names = Object.keys(zip.files)
         .filter(n => /\.(jpe?g|png|webp|gif)$/i.test(n) && !zip.files[n].dir)
         .sort();
       const out = [];
-      for (const n of names) out.push(await zip.file(n).async("blob"));
+      for (const n of names) {
+        const b = await zip.file(n).async("blob");
+        out.push(new Blob([b], { type: mimeOf(n) }));
+      }
       return out;
+    }
+
+    function fileKind(f) {
+      const n = f.name.toLowerCase();
+      if (f.type === "application/pdf" || n.endsWith(".pdf")) return "pdf";
+      if (f.type.includes("zip") || n.endsWith(".zip")) return "zip";
+      if (f.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|heic)$/.test(n)) return "image";
+      return "other";
     }
 
     /* ---------- جلب البيانات من Supabase ---------- */
     async function fetchAll() {
       const [s, c, m, ch] = await Promise.all([
         sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
-        sb.from("categories").select("name").order("position"),
+        sb.from("categories").select("name, position").order("position"),
         sb.from("manhwas").select("*").order("created_at"),
         sb.from("chapters").select("*").order("position"),
       ]);
-      if (c.error) throw c.error;
-      if (m.error) throw m.error;
-      if (ch.error) throw ch.error;
+
+      [["site_settings", s], ["categories", c], ["manhwas", m], ["chapters", ch]].forEach(([name, r]) => {
+        if (r.error) console.error("خطأ في جدول " + name + ":", r.error);
+      });
 
       const chapters = ch.data || [];
       DATA = {
@@ -386,8 +398,6 @@
       applySettings(SETTINGS);
     }
 
-    function loadData() { return DATA; }
-
     function applySettings(s) {
       $("siteBrand").textContent = s.siteName;
       $("pageTitle").textContent = s.siteName;
@@ -400,7 +410,7 @@
       localStorage.setItem(KEYS.theme, t);
     }
 
-    /* ---------- Visitor data (محلي لكل زائرة) ---------- */
+    /* ---------- بيانات الزائرة (محلية) ---------- */
     function loadUser() { return readJSON(KEYS.user, { name: "" }); }
     function loadFollows() { return readJSON(KEYS.follows, {}); }
     function loadHistory() { return readJSON(KEYS.history, {}); }
@@ -536,6 +546,7 @@
 
     /* ---------- Navigation ---------- */
     function render() {
+      document.body.classList.toggle("reading", currentView.page === "reader");
       const v = currentView.page;
       if (v === "home") renderHome();
       else if (v === "manhwa") renderManhwa();
@@ -568,7 +579,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /* ---------- Owner auth (Supabase + جدول owners) ---------- */
+    /* ---------- Owner auth ---------- */
     function setOwnerUI(on) {
       isOwner = on;
       $("ownerBtn").textContent = on ? "إدارة الموقع" : "لوحة المالكة";
@@ -629,10 +640,8 @@
 
     async function changeOwnerPass(e) {
       e.preventDefault();
-
       const next = $("newPass").value;
       const confirmPass = $("newPass2").value;
-
       if (next.length < 8) return alert("كلمة المرور 8 أحرف على الأقل.");
       if (next !== confirmPass) return alert("كلمتا المرور غير متطابقتين.");
       if (!sb) return alert("تعذّر الاتصال بالخادم.");
@@ -985,7 +994,7 @@
         </div>`;
     }
 
-    /* ---------- إعدادات الموقع (Supabase) ---------- */
+    /* ---------- إعدادات الموقع ---------- */
     async function updateSiteSettings(e) {
       e.preventDefault();
       await withBusy(e.target, async () => {
@@ -1002,18 +1011,23 @@
       });
     }
 
-    /* ---------- التصنيفات (Supabase) ---------- */
+    /* ---------- التصنيفات ---------- */
     async function addCategory(e) {
       e.preventDefault();
       const name = $("newCatInput").value.trim();
       if (!name) return;
-      if (DATA.categories.includes(name)) return alert("هذا التصنيف موجود.");
+
+      const { data: exists, error: checkErr } = await sb.from("categories")
+        .select("name").eq("name", name).maybeSingle();
+      if (checkErr) return alert("خطأ في الاتصال: " + checkErr.message);
+      if (exists) return alert("هذا التصنيف موجود مسبقاً.");
 
       const { error } = await sb.from("categories").insert({
         name, position: DATA.categories.length + 1
       });
-      if (error) return alert("فشل الإضافة: " + error.message);
+      if (error) return alert("فشل الإضافة: " + error.message + "\nالكود: " + error.code);
 
+      $("newCatInput").value = "";
       await fetchAll();
       renderAdmin();
     }
@@ -1022,12 +1036,11 @@
       if (!confirm(`حذف تصنيف "${name}"؟ لن تُحذف المانهوات، لكن سيُشال منها هذا التصنيف.`)) return;
       const { error } = await sb.from("categories").delete().eq("name", name);
       if (error) return alert("فشل الحذف: " + error.message);
-
       await fetchAll();
       renderAdmin();
     }
 
-    /* ---------- المانهوات (Supabase) ---------- */
+    /* ---------- المانهوات ---------- */
     async function addManhwa(e) {
       e.preventDefault();
       await withBusy(e.target, async () => {
@@ -1103,7 +1116,7 @@
       renderAdmin();
     }
 
-    /* ---------- الفصول (Supabase) ---------- */
+    /* ---------- الفصول ---------- */
     async function addChapter(e) {
       e.preventDefault();
       await withBusy(e.target, async () => {
@@ -1113,16 +1126,25 @@
         const title = $("cTitle").value.trim();
 
         const pages = $("cPageUrls").value.split("\n").map(u => u.trim()).filter(Boolean);
+        const skipped = [];
+
         for (const f of $("cPageFiles").files) {
-          const ext = f.name.split(".").pop().toLowerCase();
-          if (ext === "pdf") {
+          const kind = fileKind(f);
+          if (kind === "pdf") {
             for (const b of await pdfToBlobs(f)) pages.push(await uploadImg(b));
-          } else if (ext === "zip") {
+          } else if (kind === "zip") {
             for (const b of await zipToBlobs(f)) pages.push(await uploadImg(b));
-          } else if (f.type.startsWith("image/")) {
-            pages.push(await uploadImg(await compressBlob(f, 1000)));
+          } else if (kind === "image") {
+            let blob;
+            try { blob = await compressBlob(f, 1000); }
+            catch (err) { blob = f; }
+            pages.push(await uploadImg(blob));
+          } else {
+            skipped.push(f.name);
           }
         }
+
+        if (skipped.length) alert("هذي الملفات ما انرفعت لأن نوعها غير مدعوم:\n" + skipped.join("\n"));
         if (!pages.length) return alert("ارفعي صور الفصل أو ضعي روابطها.");
 
         const { error } = await sb.from("chapters").insert({
@@ -1150,7 +1172,7 @@
       renderAdmin();
     }
 
-    /* ---------- Reader comments (Supabase) ---------- */
+    /* ---------- التعليقات ---------- */
     async function getReaderUser() {
       if (!sb) return null;
       const { data } = await sb.auth.getUser();
@@ -1214,7 +1236,7 @@
       renderChapterComments(key);
     }
 
-    /* ---------- Account (visitor login by email) ---------- */
+    /* ---------- حساب الزائرة ---------- */
     function accountFormHTML() {
       return `
         <h3 class="sub">تسجيل الدخول</h3>
@@ -1285,7 +1307,7 @@
       renderProfile();
     }
 
-    /* ---------- Init ---------- */
+    /* ---------- بدء التشغيل ---------- */
     setTheme(localStorage.getItem(KEYS.theme) || "neutral");
     (async () => {
       try { await fetchAll(); }
@@ -1299,6 +1321,7 @@
       let lastY = window.scrollY;
       const nav = document.querySelector(".navbar");
       window.addEventListener("scroll", () => {
+        if (document.body.classList.contains("reading")) return;
         const y = window.scrollY;
         if (y < 80) nav.classList.remove("hidden");
         else if (y > lastY + 12) nav.classList.add("hidden");
