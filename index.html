@@ -700,7 +700,7 @@
 
     function renderHome() {
       $("app").innerHTML = `
-        <h2 class="section-title">البحث عن المانهوا</h2>
+        <h2 class="section-title">Search</h2>
         <input id="searchInput" class="search-input" placeholder="ابحث بالاسم العربي أو الإنجليزي..."
                value="${esc(filters.search)}" oninput="filters.search=this.value; renderResults();" />
         <div id="filterArea"></div>
