@@ -980,12 +980,12 @@
         </div>` : ""}
 
         <div class="admin-card">
-          <h3 class="sub">6. إدارة المانهوات والفصول</h3>
+          <h3 class="sub">6. إدارة  والفصول</h3>
           ${DATA.manhwas.length ? DATA.manhwas.map(m => `
             <div class="manage-block">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                 <strong>${esc(m.titleAr)} (${m.chapters.length} فصل)</strong>
-                <button class="btn danger" onclick="deleteManhwa('${m.id}')">حذف المانهوا</button>
+                <button class="btn danger" onclick="deleteManhwa('${m.id}')">حذف الويبتون</button>
               </div>
               ${m.chapters.map((ch, idx) => `
                 <div class="list-row"><span>${esc(ch.title)}</span>
