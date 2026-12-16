@@ -64,18 +64,27 @@
     .empty { color:var(--muted); padding:14px 0; }
     h3.sub { color:var(--primary); margin-bottom:10px; }
 
-    /* ---------- البوستر المميز ---------- */
+    /* ---------- البوستر المميز (سلايدر تلقائي) ---------- */
     .hero { margin-bottom:22px; }
-    .hero-card { position:relative; aspect-ratio:3/4; max-height:520px; width:100%; border-radius:20px; overflow:hidden;
-      background-size:cover; background-position:center; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+    .hero-slider { position:relative; aspect-ratio:3/4; max-height:520px; width:100%; border-radius:20px; overflow:hidden;
+      box-shadow:0 10px 30px rgba(0,0,0,.35); background:var(--surface-2); }
+    .hero-slide { position:absolute; inset:0; background-size:cover; background-position:center;
+      opacity:0; transition:opacity .8s ease-in-out; pointer-events:none; }
+    .hero-slide.active { opacity:1; pointer-events:auto; }
     .hero-overlay { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.9) 0%, rgba(0,0,0,.2) 55%, transparent 100%); }
     .hero-badge { position:absolute; top:14px; inset-inline-start:14px; background:rgba(0,0,0,.55); color:#fff;
-      padding:6px 12px; border-radius:999px; font-size:.8rem; }
-    .hero-info { position:absolute; bottom:20px; inset-inline:20px; color:#fff; }
+      padding:6px 12px; border-radius:999px; font-size:.8rem; z-index:2; }
+    .hero-rating { position:absolute; top:14px; inset-inline-end:14px; background:rgba(0,0,0,.6); color:#fff;
+      padding:6px 12px; border-radius:999px; font-size:.8rem; font-weight:700; z-index:2; }
+    .hero-info { position:absolute; bottom:44px; inset-inline:20px; color:#fff; z-index:2; }
     .hero-info h2 { font-size:1.5rem; margin:0 0 10px; }
     .hero-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
     .hero-tags span { background:rgba(255,255,255,.15); padding:4px 12px; border-radius:999px; font-size:.82rem; }
     .hero-btn { background:var(--primary); color:var(--bg); border:0; padding:12px 24px; border-radius:999px; font-weight:700; cursor:pointer; }
+    .hero-dots { position:absolute; bottom:14px; inset-inline:0; display:flex; justify-content:center; gap:8px; z-index:3; }
+    .hero-dot { width:8px; height:8px; border-radius:999px; border:0; padding:0; background:rgba(255,255,255,.4);
+      cursor:pointer; transition:width .3s, background .3s; }
+    .hero-dot.active { width:22px; background:#fff; }
 
     .search-input { width:100%; padding:12px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:1rem; margin-bottom:14px; }
     .filter-panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:18px; display:flex; flex-direction:column; gap:10px; }
@@ -88,7 +97,10 @@
     .manhwa-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:18px; margin-bottom:36px; }
     .manhwa-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; transition:transform .2s; }
     .manhwa-card:hover { transform:translateY(-4px); }
+    .card-cover { position:relative; }
     .manhwa-card img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:var(--surface-2); }
+    .rating-badge { position:absolute; top:8px; inset-inline-start:8px; background:rgba(0,0,0,.6); color:#fff;
+      padding:3px 9px; border-radius:999px; font-size:.78rem; font-weight:700; }
     .manhwa-card-body { padding:10px 12px; }
     .manhwa-card-title { font-weight:700; font-size:.98rem; margin-bottom:3px; }
     .manhwa-card-sub { font-size:.78rem; color:var(--muted); }
@@ -105,6 +117,11 @@
     .meta-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
     .tag { background:var(--surface-2); border:1px solid var(--border); padding:4px 12px; border-radius:8px; font-size:.82rem; font-weight:600; color:var(--text); cursor:pointer; }
     .story-text { line-height:1.75; }
+    .rating-box { margin:10px 0 14px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); }
+    .score-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .score-btn { width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:var(--surface);
+      color:var(--text); font-weight:700; cursor:pointer; }
+    .score-btn.active { background:var(--primary); color:var(--bg); }
     .chapters-panel { background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:18px; }
     .chapter-item { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--border); cursor:pointer; }
     .chapter-item:last-child { border-bottom:none; }
@@ -230,7 +247,7 @@
       </div>
       <div class="field" style="margin-bottom:14px;">
         <label>كلمة المرور</label>
-        <input type="password" id="ownerPassInput" placeholder="أدخلي كلمة المرور" autocomplete="current-password"
+        <input type="password" id="ownerPassInput" placeholder="كلمة المرور" autocomplete="current-password"
                onkeydown="if(event.key==='Enter') verifyOwnerPass()" />
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -310,6 +327,7 @@
     // categoryRows: كل التصنيفات (للمالكة)
     let DATA = { categories: [], categoryRows: [], manhwas: [] };
     let SETTINGS = { siteName: "مكتبة المانهوا", fontAr: "Cairo", fontEn: "Poppins" };
+    let RATINGS = { stats: {}, mine: {} };
 
     let isOwner = false;
     let currentView = { page: "home", manhwaId: null, chapterIndex: null };
@@ -318,6 +336,9 @@
     let selectedEditId = null;
     let profileTab = "follow";
     let filters = { search: "", type: "", status: "", cat: "" };
+    let heroIndex = 0;
+    let heroTimer = null;
+    let heroPaused = false;
 
     /* ---------- Helpers ---------- */
     function displayName(u) {
@@ -340,7 +361,7 @@
       const old = btn.textContent;
       btn.disabled = true; btn.textContent = "جاري الحفظ...";
       try { await fn(); }
-      catch (err) { alert("صار خطأ: " + (err.message || err)); }
+      catch (err) { alert("حدث خطأ: " + (err.message || err)); }
       finally { btn.disabled = false; btn.textContent = old; }
     }
     function closeModal(id) { $(id).style.display = "none"; }
@@ -456,6 +477,7 @@
       if (s.data) {
         SETTINGS = { siteName: s.data.site_name, fontAr: s.data.font_ar, fontEn: s.data.font_en };
       }
+      await loadRatings();
       applySettings(SETTINGS);
     }
 
@@ -471,13 +493,13 @@
       localStorage.setItem(KEYS.theme, t);
     }
 
-    /* ---------- بيانات الزائرة (محلية) ---------- */
+    /* ---------- بيانات الزائر (محلية) ---------- */
     function loadUser() { return readJSON(KEYS.user, { name: "" }); }
     function loadFollows() { return readJSON(KEYS.follows, {}); }
     function loadHistory() { return readJSON(KEYS.history, {}); }
 
     function clearMyData() {
-      if (!confirm("هل أنتِ متأكدة من مسح اسمك ومتابعاتك وسجل قراءتك؟")) return;
+      if (!confirm("هل تريد فعلاً مسح اسمك ومتابعاتك وسجل قراءتك؟")) return;
       localStorage.removeItem(KEYS.user);
       localStorage.removeItem(KEYS.follows);
       localStorage.removeItem(KEYS.history);
@@ -572,7 +594,7 @@
             <span><strong>${esc(m.titleAr)}</strong><br><span class="muted" style="font-size:.8rem;">${m.chapters.length} فصل • ${esc(m.status)}</span></span>
             <span class="badge">فتح</span>
           </div>`).join("")
-          : `<p class="empty">ما تابعتِ أي مانهوا بعد.</p>`;
+          : `<p class="empty">لا توجد أعمال متابَعة بعد.</p>`;
       }
 
       if (profileTab === "history") {
@@ -583,7 +605,7 @@
         body = list.length ? list.map(({ m, v }) => `
           <div class="item-row" onclick="closeModal('profileModal'); openChapter('${m.id}', ${v.chapterIndex})">
             <span><strong>${esc(m.titleAr)}</strong><br><span class="muted" style="font-size:.8rem;">آخر فصل: ${esc(v.chapterTitle)}</span></span>
-            <span class="badge">أكملي</span>
+            <span class="badge">متابعة</span>
           </div>`).join("")
           : `<p class="empty">لا يوجد سجل قراءة بعد.</p>`;
       }
@@ -596,7 +618,7 @@
             <span><strong>${esc(m.titleAr)}</strong><br><span class="muted" style="font-size:.8rem;">${newCount} فصل جديد</span></span>
             <span class="badge">عرض</span>
           </div>`;
-        }).join("") : `<p class="empty">لا توجد فصول جديدة في ما تتابعينه.</p>`;
+        }).join("") : `<p class="empty">لا توجد فصول جديدة في الأعمال المتابَعة.</p>`;
       }
 
       $("profileContent").innerHTML = `
@@ -607,7 +629,7 @@
         </div>
         <div style="margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
           <input id="editUsername" placeholder="اسم المستخدم الجديد" maxlength="30" value="${esc(user.name)}" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
-          <input id="editPass" type="password" placeholder="كلمة مرور جديدة (اتركيها فاضية إذا ما تبين تغيرينها)" autocomplete="new-password" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
+          <input id="editPass" type="password" placeholder="كلمة مرور جديدة (اختيارية)" autocomplete="new-password" style="padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);" />
           <button class="btn" onclick="saveAccountEdits()">حفظ التعديلات</button>
         </div>
         <div class="tabs">
@@ -616,7 +638,7 @@
         ${body}
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
           <button class="btn secondary" onclick="accountSignOut()">تسجيل الخروج</button>
-          <button class="btn danger" onclick="clearMyData()">مسح بياناتي</button>
+          <button class="btn danger" onclick="clearMyData()">مسح البيانات</button>
         </div>`;
     }
 
@@ -691,7 +713,7 @@
       if (!sb) return alert("تعذّر الاتصال بالخادم.");
       const email = $("ownerEmailInput").value.trim();
       const password = $("ownerPassInput").value;
-      if (!email || !password) return alert("أدخلي البريد وكلمة المرور.");
+      if (!email || !password) return alert("البريد وكلمة المرور مطلوبان.");
 
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return alert("فشل الدخول: " + error.message);
@@ -762,7 +784,10 @@
     function cardHTML(m) {
       return `
         <div class="manhwa-card" onclick="openManhwa('${m.id}')">
-          <img src="${m.cover}" alt="${esc(m.titleAr)}" />
+          <div class="card-cover">
+            <img src="${m.cover}" alt="${esc(m.titleAr)}" />
+            ${ratingBadge(m.id)}
+          </div>
           <div class="manhwa-card-body">
             <div class="manhwa-card-title">${esc(m.titleAr)}</div>
             <div class="manhwa-card-en en-font">${esc(m.titleEn)}</div>
@@ -771,32 +796,96 @@
         </div>`;
     }
 
-    /* بوستر العمل المميز: يعرض آخر مانهوا أضيفت */
-    function renderHero(w) {
-      if (!w) return "";
-      const tags = [w.type, w.status, ...w.genres.slice(0, 3)]
-        .map(t => `<span>${esc(t)}</span>`).join("");
-      return `
-        <section class="hero">
-          <div class="hero-card" style="background-image:url('${esc(w.cover)}')">
+    /* ---------- البوستر: أحدث 5 أعمال مع سلايدر تلقائي ---------- */
+    const HERO_COUNT = 5;
+    const HERO_INTERVAL = 5000;
+
+    function latestWorks(n = HERO_COUNT) {
+      return DATA.manhwas.slice(-n).reverse();
+    }
+
+    function renderHero() {
+      const works = latestWorks();
+      if (!works.length) return "";
+
+      const slides = works.map((w, i) => {
+        const tags = [w.type, w.status, ...w.genres.slice(0, 3)]
+          .map(t => `<span>${esc(t)}</span>`).join("");
+        return `
+          <div class="hero-slide ${i === 0 ? "active" : ""}" data-index="${i}"
+               style="background-image:url('${esc(w.cover)}')">
             <div class="hero-overlay"></div>
             <span class="hero-badge">${w.chapters.length} فصل</span>
+            ${ratingBadge(w.id, "hero-rating")}
             <div class="hero-info">
               <h2>${esc(w.titleAr)}</h2>
               <div class="en-font" style="margin-bottom:10px; opacity:.85;">${esc(w.titleEn)}</div>
               <div class="hero-tags">${tags}</div>
               <button class="hero-btn" onclick="openManhwa('${w.id}')">اقرأ الآن ←</button>
             </div>
+          </div>`;
+      }).join("");
+
+      const dots = works.map((_, i) =>
+        `<button class="hero-dot ${i === 0 ? "active" : ""}" data-dot="${i}" aria-label="العمل ${i + 1}"></button>`
+      ).join("");
+
+      return `
+        <section class="hero">
+          <div class="hero-slider" id="heroSlider">
+            ${slides}
+            <div class="hero-dots">${dots}</div>
           </div>
         </section>`;
     }
 
+    function showHero(i) {
+      const slider = $("heroSlider");
+      if (!slider) return;
+      const slides = slider.querySelectorAll(".hero-slide");
+      const dots = slider.querySelectorAll(".hero-dot");
+      if (!slides.length) return;
+      heroIndex = (i + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle("active", idx === heroIndex));
+      dots.forEach((d, idx) => d.classList.toggle("active", idx === heroIndex));
+    }
+
+    function startHero() {
+      stopHero();
+      const slider = $("heroSlider");
+      if (!slider || slider.querySelectorAll(".hero-slide").length < 2) return;
+      heroTimer = setInterval(() => {
+        if (!heroPaused) showHero(heroIndex + 1);
+      }, HERO_INTERVAL);
+    }
+
+    function stopHero() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = null;
+    }
+
+    /* تفعيل أحداث البوستر بعد رسم الصفحة الرئيسية */
+    document.addEventListener("click", e => {
+      const dot = e.target.closest(".hero-dot");
+      if (dot) {
+        showHero(Number(dot.dataset.dot));
+        startHero();
+      }
+    });
+
+    document.addEventListener("mouseover", e => {
+      if (e.target.closest("#heroSlider")) heroPaused = true;
+    });
+    document.addEventListener("mouseout", e => {
+      if (e.target.closest("#heroSlider")) heroPaused = false;
+    });
+
     function renderHome() {
-      const featured = DATA.manhwas[DATA.manhwas.length - 1];
+      stopHero();
       $("app").innerHTML = `
-        ${renderHero(featured)}
-        <h2 class="section-title">البحث عن الاعمال </h2>
-        <input id="searchInput" class="search-input" placeholder="ابحث بالاسم العربي أو الإنجليزي..."
+        ${renderHero()}
+        <h2 class="section-title">البحث عن الأعمال</h2>
+        <input id="searchInput" class="search-input" placeholder="البحث بالاسم العربي أو الإنجليزي..."
                value="${esc(filters.search)}" oninput="filters.search=this.value; renderResults();" />
         <div id="filterArea"></div>
         <div id="resultsArea"></div>
@@ -804,6 +893,7 @@
         <div id="latestArea"></div>`;
       renderResults();
       renderLatest();
+      startHero();
     }
 
     function renderResults() {
@@ -824,7 +914,7 @@
       const list = DATA.manhwas.filter(matchesFilter);
       $("resultsArea").innerHTML = list.length
         ? `<p class="result-count">عدد النتائج: ${list.length}</p><div class="manhwa-grid">${list.map(cardHTML).join("")}</div>`
-        : `<p class="empty">ما لقينا مانهوا تطابق البحث أو الفلاتر.</p>`;
+        : `<p class="empty">لا توجد أعمال تطابق البحث أو الفلاتر.</p>`;
     }
 
     function renderLatest() {
@@ -844,13 +934,14 @@
     }
 
     function renderManhwa() {
+      stopHero();
       const m = DATA.manhwas.find(x => x.id === currentView.manhwaId);
       if (!m) return goHome();
       const following = !!loadFollows()[m.id];
 
       $("app").innerHTML = `
         <div style="margin-bottom:14px;">
-          <button class="btn secondary" onclick="goHome()">← الصفحة الرئيسية </button>
+          <button class="btn secondary" onclick="goHome()">← الصفحة الرئيسية</button>
         </div>
         <div class="details-box">
           <div style="width:220px; max-width:100%;">
@@ -870,9 +961,10 @@
             </div>
             <div style="margin-bottom:12px;">
               <button class="btn ${following ? "secondary" : ""}" onclick="toggleFollow('${m.id}')">
-                ${following ? "إلغاء المتابعة" : "متابعة "}
+                ${following ? "إلغاء المتابعة" : "متابعة"}
               </button>
             </div>
+            ${ratingBoxHTML(m.id)}
             <p class="story-text">${esc(m.story)}</p>
           </div>
         </div>
@@ -891,6 +983,7 @@
     }
 
     function renderReader() {
+      stopHero();
       const m = DATA.manhwas.find(x => x.id === currentView.manhwaId);
       if (!m) return goHome();
       const idx = currentView.chapterIndex;
@@ -906,9 +999,9 @@
         <div class="reader-shell">
           <div class="reader-bar">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة المانهوا</button>
+              <button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة العمل</button>
               <button class="btn" onclick="toggleMode()">
-                ${readerMode === "vertical" ? "تبديل إلى: قراءة أفقية" : "تبديل إلى: تمرير عمودي"}
+                ${readerMode === "vertical" ? "التبديل إلى: قراءة أفقية" : "التبديل إلى: تمرير عمودي"}
               </button>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
@@ -930,7 +1023,7 @@
             <h3 class="sub">التعليقات</h3>
             <div id="commentAuth"></div>
             <div id="commentForm" style="margin-top:12px; display:none;">
-              <textarea id="commentText" rows="3" placeholder="اكتب تعليقك"
+              <textarea id="commentText" rows="3" placeholder="التعليق"
                 style="width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px;"></textarea>
               <div class="input-row" style="margin-top:8px; align-items:center;">
                 <input type="file" id="commentFile" accept="image/*" />
@@ -941,7 +1034,7 @@
           </div>
 
           <div class="reader-bar" style="margin-top:20px;">
-            <button class="btn secondary" onclick="goHome()">الرجوع إلى صفحة الرئيسية</button>
+            <button class="btn secondary" onclick="goHome()">الرجوع إلى الصفحة الرئيسية</button>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
           </div>
         </div>`;
@@ -965,8 +1058,8 @@
 
     /* ---------- Owner panel ---------- */
     function genreChecks(selected = []) {
-      // المالكة ترى كل التصنيفات (حتى المخفية) حتى لا تضيع التصنيفات المحددة للمانهوا
-      if (!DATA.categoryRows.length) return `<span class="muted">أضيفي تصنيفات من القسم الثاني أولاً.</span>`;
+      // المالكة ترى كل التصنيفات (حتى المخفية) حتى لا تضيع التصنيفات المحددة للعمل
+      if (!DATA.categoryRows.length) return `<span class="muted">يجب إضافة تصنيفات من القسم الثاني أولاً.</span>`;
       return DATA.categoryRows.map(c =>
         `<label class="check"><input type="checkbox" name="genre" value="${esc(c.name)}" ${selected.includes(c.name) ? "checked" : ""}/> ${esc(c.name)}${c.is_visible ? "" : " (مخفي)"}</label>`
       ).join("");
@@ -977,6 +1070,7 @@
     }
 
     function renderAdmin() {
+      stopHero();
       const s = SETTINGS;
       const editing = DATA.manhwas.find(m => m.id === selectedEditId) || DATA.manhwas[0];
       selectedEditId = editing ? editing.id : null;
@@ -987,7 +1081,7 @@
       $("app").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
           <h2 class="section-title" style="margin:0;">لوحة تحكم المالكة</h2>
-          <button class="btn danger" onclick="logoutOwner()">خروج من وضع المالكة</button>
+          <button class="btn danger" onclick="logoutOwner()">الخروج من وضع المالكة</button>
         </div>
 
         <div class="admin-card">
@@ -1021,7 +1115,7 @@
         </div>
 
         <div class="admin-card">
-          <h3 class="sub">3. إضافة مانهوا جديدة</h3>
+          <h3 class="sub">3. إضافة عمل جديد</h3>
           <form onsubmit="addManhwa(event)" class="form-grid">
             <div class="field"><label>الاسم بالعربي</label><input id="mTitleAr" required /></div>
             <div class="field"><label>الاسم بالإنجليزي</label><input id="mTitleEn" required /></div>
@@ -1033,15 +1127,15 @@
             <div class="field" style="grid-column:1/-1;"><label>أو روابط صور الغلاف (كل رابط في سطر، حتى 4)</label><textarea id="mCoverUrls" rows="3" placeholder="https://..."></textarea></div>
             <div class="field" style="grid-column:1/-1;"><label>القصة والوصف</label>
               <textarea id="mStory" rows="3" required></textarea></div>
-            <div style="grid-column:1/-1;"><button class="btn" type="submit">حفظ المانهوا</button></div>
+            <div style="grid-column:1/-1;"><button class="btn" type="submit">حفظ العمل</button></div>
           </form>
         </div>
 
         ${editing ? `
         <div class="admin-card">
-          <h3 class="sub">4. تعديل مانهوا موجودة</h3>
+          <h3 class="sub">4. تعديل عمل موجود</h3>
           <form onsubmit="saveManhwaEdit(event)" class="form-grid">
-            <div class="field"><label>اختاري المانهوا</label>
+            <div class="field"><label>اختيار العمل</label>
               <select onchange="selectedEditId=this.value; renderAdmin();">${manhwaOpts(editing.id)}</select></div>
             <div class="field"><label>الاسم بالعربي</label><input id="eTitleAr" value="${esc(editing.titleAr)}" required /></div>
             <div class="field"><label>الاسم بالإنجليزي</label><input id="eTitleEn" value="${esc(editing.titleEn)}" required /></div>
@@ -1062,7 +1156,7 @@
         <div class="admin-card">
           <h3 class="sub">5. إضافة فصل جديد</h3>
           <form onsubmit="addChapter(event)" class="form-grid">
-            <div class="field"><label>اختاري المانهوا</label>
+            <div class="field"><label>اختيار العمل</label>
               <select id="cManhwaSelect">${manhwaOpts(selectedEditId)}</select></div>
             <div class="field"><label>عنوان الفصل</label><input id="cTitle" required placeholder="مثال: الفصل 2" /></div>
             <div class="field" style="grid-column:1/-1;"><label>رفع صور أو PDF أو ZIP للفصل (بالترتيب)</label>
@@ -1074,17 +1168,17 @@
         </div>` : ""}
 
         <div class="admin-card">
-          <h3 class="sub">6. إدارة الويبتون والفصول</h3>
+          <h3 class="sub">6. إدارة الأعمال والفصول</h3>
           ${DATA.manhwas.length ? DATA.manhwas.map(m => `
             <div class="manage-block">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                 <strong>${esc(m.titleAr)} (${m.chapters.length} فصل)</strong>
-                <button class="btn danger" onclick="deleteManhwa('${m.id}')">حذف الويبتون</button>
+                <button class="btn danger" onclick="deleteManhwa('${m.id}')">حذف العمل</button>
               </div>
               ${m.chapters.map((ch, idx) => `
                 <div class="list-row"><span>${esc(ch.title)}</span>
                   <button class="btn danger" onclick="deleteChapter('${m.id}', ${idx})">حذف الفصل</button></div>`).join("")}
-            </div>`).join("") : `<p class="empty">لا توجد مانهوات بعد.</p>`}
+            </div>`).join("") : `<p class="empty">لا توجد أعمال بعد.</p>`}
         </div>
 
         <div class="admin-card">
@@ -1144,14 +1238,14 @@
     }
 
     async function deleteCategory(id, name) {
-      if (!confirm(`حذف تصنيف "${name}"؟ لن تُحذف المانهوات، لكن سيُشال منها هذا التصنيف.`)) return;
+      if (!confirm(`حذف تصنيف "${name}"؟ لن تُحذف الأعمال، لكن سيُزال منها هذا التصنيف.`)) return;
       const { error } = await sb.from("categories").delete().eq("id", id);
       if (error) return alert("فشل الحذف: " + error.message);
       await fetchAll();
       renderAdmin();
     }
 
-    /* ---------- المانهوات ---------- */
+    /* ---------- الأعمال ---------- */
     function cleanUrls(text) {
       return text.split("\n").map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
     }
@@ -1160,12 +1254,12 @@
       e.preventDefault();
       await withBusy(e.target, async () => {
         const genres = readGenres(e.target);
-        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
+        if (!genres.length) return alert("يجب اختيار تصنيف واحد على الأقل.");
 
         const covers = cleanUrls($("mCoverUrls").value);
         for (const f of $("mCoverFiles").files) covers.push(await uploadImg(await compressBlob(f, 600)));
         const finalCovers = covers.slice(0, 4);
-        if (!finalCovers.length) return alert("ارفعي صورة غلاف واحدة على الأقل أو ضعي رابطها.");
+        if (!finalCovers.length) return alert("يجب رفع صورة غلاف واحدة على الأقل أو إضافة رابطها.");
 
         const { data: created, error } = await sb.from("manhwas").insert({
           title_ar: $("mTitleAr").value.trim(),
@@ -1180,7 +1274,7 @@
 
         await fetchAll();
         selectedEditId = created.id;
-        alert("تمت إضافة المانهوا بنجاح!");
+        alert("تمت إضافة العمل بنجاح!");
         renderAdmin();
       });
     }
@@ -1189,7 +1283,7 @@
       e.preventDefault();
       await withBusy(e.target, async () => {
         const genres = readGenres(e.target);
-        if (!genres.length) return alert("اختاري تصنيفاً واحداً على الأقل.");
+        if (!genres.length) return alert("يجب اختيار تصنيف واحد على الأقل.");
         const m = DATA.manhwas.find(x => x.id === selectedEditId);
         if (!m) return;
 
@@ -1217,7 +1311,7 @@
     }
 
     async function deleteManhwa(manhwaId) {
-      if (!confirm("هل أنتِ متأكدة من حذف المانهوا وجميع فصولها؟")) return;
+      if (!confirm("هل تريد فعلاً حذف العمل وجميع فصوله؟")) return;
       const { error } = await sb.from("manhwas").delete().eq("id", manhwaId);
       if (error) return alert("فشل الحذف: " + error.message);
 
@@ -1235,7 +1329,7 @@
       await withBusy(e.target, async () => {
         const manhwaId = $("cManhwaSelect").value;
         const m = DATA.manhwas.find(x => x.id === manhwaId);
-        if (!m) return alert("اختاري المانهوا أولاً.");
+        if (!m) return alert("يجب اختيار العمل أولاً.");
         const title = $("cTitle").value.trim();
 
         const pages = cleanUrls($("cPageUrls").value);
@@ -1257,8 +1351,8 @@
           }
         }
 
-        if (skipped.length) alert("هذي الملفات ما انرفعت لأن نوعها غير مدعوم:\n" + skipped.join("\n"));
-        if (!pages.length) return alert("ارفعي صور الفصل أو ضعي روابطها.");
+        if (skipped.length) alert("هذه الملفات لم تُرفع لأن نوعها غير مدعوم:\n" + skipped.join("\n"));
+        if (!pages.length) return alert("يجب رفع صور الفصل أو إضافة روابطها.");
 
         const { error } = await sb.from("chapters").insert({
           manhwa_id: manhwaId, position: m.chapters.length + 1, title, pages
@@ -1273,7 +1367,7 @@
     }
 
     async function deleteChapter(manhwaId, idx) {
-      if (!confirm("هل أنتِ متأكدة من حذف هذا الفصل؟")) return;
+      if (!confirm("هل تريد فعلاً حذف هذا الفصل؟")) return;
       const m = DATA.manhwas.find(x => x.id === manhwaId);
       const ch = m?.chapters[idx];
       if (!ch) return;
@@ -1283,6 +1377,71 @@
 
       await fetchAll();
       renderAdmin();
+    }
+
+    /* ---------- التقييمات ---------- */
+    async function loadRatings() {
+      try {
+        const { data, error } = await sb.from("ratings").select("manhwa_id, score");
+        if (error) { console.error("خطأ في جدول ratings:", error); return; }
+
+        const sums = {};
+        (data || []).forEach(r => {
+          const s = sums[r.manhwa_id] || (sums[r.manhwa_id] = { total: 0, count: 0 });
+          s.total += r.score;
+          s.count++;
+        });
+        RATINGS.stats = {};
+        Object.entries(sums).forEach(([id, s]) => {
+          RATINGS.stats[id] = { avg: (s.total / s.count).toFixed(1), count: s.count };
+        });
+
+        RATINGS.mine = {};
+        const user = await getReaderUser();
+        if (user) {
+          const { data: mine } = await sb.from("ratings").select("manhwa_id, score").eq("user_id", user.id);
+          (mine || []).forEach(r => { RATINGS.mine[r.manhwa_id] = r.score; });
+        }
+      } catch (e) {
+        console.error("تعذّر تحميل التقييمات:", e);
+      }
+    }
+
+    function ratingBadge(id, cls = "rating-badge") {
+      const s = RATINGS.stats[id];
+      return s ? `<span class="${cls}">${s.avg} ⭐</span>` : "";
+    }
+
+    function ratingBoxHTML(id) {
+      const s = RATINGS.stats[id];
+      const mine = RATINGS.mine[id];
+      const user = loadUser();
+      const buttons = Array.from({ length: 10 }, (_, i) => i + 1).map(n =>
+        `<button class="score-btn ${mine === n ? "active" : ""}" onclick="rateManhwa('${id}', ${n})">${n}</button>`
+      ).join("");
+
+      return `
+        <div class="rating-box">
+          <div>
+            <strong>${s ? s.avg : "—"}</strong>
+            <span class="muted"> / 10 • ${s ? s.count : 0} تقييم</span>
+          </div>
+          ${user.name
+            ? `<div class="score-row">${buttons}</div>`
+            : `<p class="muted" style="font-size:.82rem; margin-top:6px;">تسجيل الدخول من "حسابي" مطلوب للتقييم.</p>`}
+        </div>`;
+    }
+
+    async function rateManhwa(id, score) {
+      const user = await getReaderUser();
+      if (!user) return alert("يجب تسجيل الدخول أولاً.");
+      const { error } = await sb.from("ratings").upsert(
+        { manhwa_id: id, user_id: user.id, score },
+        { onConflict: "manhwa_id,user_id" }
+      );
+      if (error) return alert("فشل التقييم: " + error.message);
+      await loadRatings();
+      render();
     }
 
     /* ---------- التعليقات ---------- */
@@ -1312,24 +1471,24 @@
           ${c.body ? `<p>${esc(c.body)}</p>` : ""}
           ${c.image_url ? `<img src="${esc(c.image_url)}" style="max-width:100%; border-radius:8px; margin-top:6px;" />` : ""}
         </div>`).join("")
-        : `<p class="empty">لا توجد تعليقات بعد. كوني أول من يعلّق.</p>`;
+        : `<p class="empty">لا توجد تعليقات بعد.</p>`;
     }
 
     async function setupComments(key) {
       const user = await getReaderUser();
       $("commentAuth").innerHTML = user
-        ? `<p class="muted" style="font-size:.85rem;">تعلّقين باسم: ${esc(displayName(user))}</p>`
-        : `<p class="muted" style="font-size:.85rem;">سجّلي دخولك من "حسابي" أعلى الصفحة لتتمكني من التعليق.</p>`;
+        ? `<p class="muted" style="font-size:.85rem;">التعليق باسم: ${esc(displayName(user))}</p>`
+        : `<p class="muted" style="font-size:.85rem;">التعليق يتطلب تسجيل الدخول من "حسابي" أعلى الصفحة.</p>`;
       $("commentForm").style.display = user ? "block" : "none";
       renderChapterComments(key);
     }
 
     async function sendChapterComment(key) {
       const user = await getReaderUser();
-      if (!user) return alert("سجّلي دخولك من \"حسابي\" أولاً.");
+      if (!user) return alert("يجب تسجيل الدخول من \"حسابي\" أولاً.");
       const text = $("commentText").value.trim();
       const file = $("commentFile").files[0];
-      if (!text && !file) return alert("اكتبي تعليقاً أو اختاري صورة.");
+      if (!text && !file) return alert("يجب كتابة تعليق أو اختيار صورة.");
 
       let image_url = null;
       if (file) {
@@ -1349,12 +1508,12 @@
       renderChapterComments(key);
     }
 
-    /* ---------- حساب الزائرة ---------- */
+    /* ---------- حساب الزائر ---------- */
     function accountFormHTML() {
       return `
         <h3 class="sub">تسجيل الدخول</h3>
         <p class="muted" style="margin-bottom:12px; font-size:.9rem;">
-          سجّلي بالبريد وكلمة المرور. تُحفظ متابعاتك وسجل قراءتك باسم حسابك.
+          تسجيل الدخول بالبريد وكلمة المرور. تُحفظ المتابعات وسجل القراءة باسم الحساب.
         </p>
         <div class="field"><input id="accUsername" placeholder="اسم المستخدم (يظهر في التعليقات)" maxlength="30" /></div>
         <div class="field"><input id="accEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" /></div>
@@ -1368,7 +1527,7 @@
     async function saveAccountEdits() {
       const username = $("editUsername").value.trim();
       const password = $("editPass").value;
-      if (!username) return alert("اكتبي اسم المستخدم.");
+      if (!username) return alert("اسم المستخدم مطلوب.");
       if (password && password.length < 6) return alert("كلمة المرور 6 أحرف على الأقل.");
 
       const payload = { data: { username } };
@@ -1388,11 +1547,12 @@
     async function accountSignIn() {
       const email = $("accEmail").value.trim();
       const password = $("accPass").value;
-      if (!email || !password) return alert("أدخلي البريد وكلمة المرور.");
+      if (!email || !password) return alert("البريد وكلمة المرور مطلوبان.");
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return alert("فشل الدخول: " + error.message);
       writeJSON(KEYS.user, { name: displayName(data.user), email: data.user.email });
       setOwnerUI(await isOwnerUser(data.user));
+      await loadRatings();
       updateProfileBtn();
       renderProfile();
     }
@@ -1401,21 +1561,22 @@
       const username = $("accUsername").value.trim();
       const email = $("accEmail").value.trim();
       const password = $("accPass").value;
-      if (!username) return alert("اكتبي اسم المستخدم.");
-      if (!email || password.length < 6) return alert("أدخلي البريد وكلمة مرور 6 أحرف على الأقل.");
+      if (!username) return alert("اسم المستخدم مطلوب.");
+      if (!email || password.length < 6) return alert("البريد وكلمة مرور لا تقل عن 6 أحرف مطلوبان.");
       const { error } = await sb.auth.signUp({
         email,
         password,
         options: { data: { username } }
       });
       if (error) return alert("خطأ: " + error.message);
-      alert("تم إنشاء الحساب. سجّلي دخولك الآن.");
+      alert("تم إنشاء الحساب. سجّل الدخول الآن.");
     }
 
     async function accountSignOut() {
       await sb.auth.signOut();
       localStorage.removeItem(KEYS.user);
       setOwnerUI(false);
+      await loadRatings();
       updateProfileBtn();
       renderProfile();
     }
@@ -1426,6 +1587,7 @@
       try { await fetchAll(); }
       catch (e) { console.error("تعذر جلب البيانات:", e); }
       await initAuth();
+      await loadRatings();
       render();
     })();
   </script>
