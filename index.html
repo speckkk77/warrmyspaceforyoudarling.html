@@ -35,10 +35,19 @@
     img { pointer-events:none; -webkit-touch-callout:none; }
     .en-font { font-family:var(--font-en),var(--font-ar),sans-serif; direction:ltr; unicode-bidi:isolate; }
 
-    .navbar { position:sticky; top:0; z-index:100; background:var(--surface); border-bottom:1px solid var(--border);
-      padding:12px 4%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    .brand { font-size:1.3rem; font-weight:800; color:var(--primary); cursor:pointer; }
-    .nav-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    /* ---------- الهيدر: نحيف ويتحرك مع الصفحة ---------- */
+    .navbar { position:relative; z-index:100; background:var(--surface); border-bottom:1px solid var(--border);
+      padding:6px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .brand { font-size:1.05rem; font-weight:800; color:var(--primary); cursor:pointer; }
+    .nav-actions { display:flex; align-items:center; gap:4px; }
+    .icon-btn { position:relative; width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%;
+      background:transparent; color:inherit; cursor:pointer; }
+    .icon-btn svg { width:18px; height:18px; }
+    .icon-btn .dot { position:absolute; top:-2px; inset-inline-end:-4px; margin:0; min-width:14px; padding:0 4px;
+      font-size:.6rem; line-height:14px; }
+    .settings-panel { position:absolute; top:100%; inset-inline-end:12px; margin-top:6px; padding:10px; border-radius:12px;
+      background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,.2); z-index:101; }
+    .settings-panel[hidden] { display:none; }
     .theme-swatches { display:flex; align-items:center; gap:6px; background:var(--surface-2); padding:5px 10px; border-radius:999px; border:1px solid var(--border); }
     .swatch { width:18px; height:18px; border-radius:50%; border:2px solid var(--text); cursor:pointer; }
 
@@ -54,6 +63,19 @@
     .muted { color:var(--muted); }
     .empty { color:var(--muted); padding:14px 0; }
     h3.sub { color:var(--primary); margin-bottom:10px; }
+
+    /* ---------- البوستر المميز ---------- */
+    .hero { margin-bottom:22px; }
+    .hero-card { position:relative; aspect-ratio:3/4; max-height:520px; width:100%; border-radius:20px; overflow:hidden;
+      background-size:cover; background-position:center; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+    .hero-overlay { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.9) 0%, rgba(0,0,0,.2) 55%, transparent 100%); }
+    .hero-badge { position:absolute; top:14px; inset-inline-start:14px; background:rgba(0,0,0,.55); color:#fff;
+      padding:6px 12px; border-radius:999px; font-size:.8rem; }
+    .hero-info { position:absolute; bottom:20px; inset-inline:20px; color:#fff; }
+    .hero-info h2 { font-size:1.5rem; margin:0 0 10px; }
+    .hero-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .hero-tags span { background:rgba(255,255,255,.15); padding:4px 12px; border-radius:999px; font-size:.82rem; }
+    .hero-btn { background:var(--primary); color:var(--bg); border:0; padding:12px 24px; border-radius:999px; font-weight:700; cursor:pointer; }
 
     .search-input { width:100%; padding:12px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:1rem; margin-bottom:14px; }
     .filter-panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:18px; display:flex; flex-direction:column; gap:10px; }
@@ -139,17 +161,45 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-
-    .navbar { transition: transform .8s ease-in-out; }
-    .navbar.hidden { transform: translateY(-100%); }
-    body.reading .navbar { display: none; }
   </style>
 </head>
 <body oncontextmenu="return false;">
 
-  <header class="navbar">
+  <header class="navbar" id="navbar">
     <div class="brand" id="siteBrand" onclick="goHome()">مكتبة المانهوا</div>
+
     <div class="nav-actions">
+      <button class="icon-btn" onclick="goHome()" title="الرئيسية" aria-label="الرئيسية">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="profileBtn" onclick="openProfile()" title="حسابي" aria-label="حسابي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="ownerBtn" onclick="openOwnerAccess()" title="لوحة المالكة" aria-label="لوحة المالكة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="9" rx="1"/>
+          <rect x="14" y="3" width="7" height="5" rx="1"/>
+          <rect x="14" y="12" width="7" height="9" rx="1"/>
+          <rect x="3" y="16" width="7" height="5" rx="1"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn" onclick="toggleSettings()" title="الإعدادات" aria-label="الإعدادات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel" hidden>
       <div class="theme-swatches" title="تغيير المظهر">
         <span class="swatch" onclick="setTheme('neutral')" style="background:#EAD0D1;border-color:#965454" title="محايد"></span>
         <span class="swatch" onclick="setTheme('light')" style="background:#FFFFFF;border-color:#111827" title="أبيض"></span>
@@ -157,9 +207,6 @@
         <span class="swatch" onclick="setTheme('navy')" style="background:#070E21;border-color:#64FFDA" title="كحلي"></span>
         <span class="swatch" onclick="setTheme('black-lavender')" style="background:#0E0B14;border-color:#E9D5FF" title="أسود وبنفسجي"></span>
       </div>
-      <button class="btn secondary" onclick="goHome()">الرئيسية</button>
-      <button class="btn secondary" id="profileBtn" onclick="openProfile()">حسابي</button>
-      <button class="btn" id="ownerBtn" onclick="openOwnerAccess()">لوحة المالكة</button>
     </div>
   </header>
 
@@ -298,6 +345,15 @@
     }
     function closeModal(id) { $(id).style.display = "none"; }
     function openModal(id) { $(id).style.display = "flex"; }
+
+    /* ---------- الهيدر: قائمة الإعدادات ---------- */
+    function toggleSettings() {
+      const p = $("settingsPanel");
+      p.hidden = !p.hidden;
+    }
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".navbar")) $("settingsPanel").hidden = true;
+    });
 
     /* ---------- الصور والملفات ---------- */
     function compressBlob(file, maxW = 800, quality = 0.8) {
@@ -461,11 +517,26 @@
       return DATA.manhwas.filter(m => f[m.id] && m.chapters.length > f[m.id].seen);
     }
 
+    /* زر حسابي: الأيقونة فقط، والاسم في التلميح، والنقطة الحمراء فوق الأيقونة */
     function updateProfileBtn() {
       const user = loadUser();
       const count = newChapterList().length;
-      $("profileBtn").innerHTML = (user.name ? esc(user.name) : "حسابي") +
-        (count ? `<span class="dot">${count}</span>` : "");
+      const btn = $("profileBtn");
+      const label = user.name || "حسابي";
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+
+      let dot = btn.querySelector(".dot");
+      if (count) {
+        if (!dot) {
+          dot = document.createElement("span");
+          dot.className = "dot";
+          btn.appendChild(dot);
+        }
+        dot.textContent = count;
+      } else if (dot) {
+        dot.remove();
+      }
     }
 
     /* ---------- Profile modal ---------- */
@@ -551,7 +622,6 @@
 
     /* ---------- Navigation ---------- */
     function render() {
-      document.body.classList.toggle("reading", currentView.page === "reader");
       const v = currentView.page;
       if (v === "home") renderHome();
       else if (v === "manhwa") renderManhwa();
@@ -587,7 +657,9 @@
     /* ---------- Owner auth ---------- */
     function setOwnerUI(on) {
       isOwner = on;
-      $("ownerBtn").textContent = on ? "إدارة الموقع" : "لوحة المالكة";
+      const btn = $("ownerBtn");
+      btn.title = on ? "إدارة الموقع" : "لوحة المالكة";
+      btn.setAttribute("aria-label", btn.title);
     }
 
     async function isOwnerUser(user) {
@@ -699,8 +771,30 @@
         </div>`;
     }
 
+    /* بوستر العمل المميز: يعرض آخر مانهوا أضيفت */
+    function renderHero(w) {
+      if (!w) return "";
+      const tags = [w.type, w.status, ...w.genres.slice(0, 3)]
+        .map(t => `<span>${esc(t)}</span>`).join("");
+      return `
+        <section class="hero">
+          <div class="hero-card" style="background-image:url('${esc(w.cover)}')">
+            <div class="hero-overlay"></div>
+            <span class="hero-badge">${w.chapters.length} فصل</span>
+            <div class="hero-info">
+              <h2>${esc(w.titleAr)}</h2>
+              <div class="en-font" style="margin-bottom:10px; opacity:.85;">${esc(w.titleEn)}</div>
+              <div class="hero-tags">${tags}</div>
+              <button class="hero-btn" onclick="openManhwa('${w.id}')">اقرأ الآن ←</button>
+            </div>
+          </div>
+        </section>`;
+    }
+
     function renderHome() {
+      const featured = DATA.manhwas[DATA.manhwas.length - 1];
       $("app").innerHTML = `
+        ${renderHero(featured)}
         <h2 class="section-title">البحث عن الاعمال </h2>
         <input id="searchInput" class="search-input" placeholder="ابحث بالاسم العربي أو الإنجليزي..."
                value="${esc(filters.search)}" oninput="filters.search=this.value; renderResults();" />
@@ -980,7 +1074,7 @@
         </div>` : ""}
 
         <div class="admin-card">
-          <h3 class="sub">6. إدارة  والفصول</h3>
+          <h3 class="sub">6. إدارة الويبتون والفصول</h3>
           ${DATA.manhwas.length ? DATA.manhwas.map(m => `
             <div class="manage-block">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1330,23 +1424,9 @@
     setTheme(localStorage.getItem(KEYS.theme) || "neutral");
     (async () => {
       try { await fetchAll(); }
-      catch (e) { console.error("تعذّر جلب البيانات:", e); }
+      catch (e) { console.error("تعذر جلب البيانات:", e); }
       await initAuth();
       render();
-    })();
-
-    /* ---------- الهيدر: يختفي عند النزول ويرجع عند الرفع ---------- */
-    (function () {
-      let lastY = window.scrollY;
-      const nav = document.querySelector(".navbar");
-      window.addEventListener("scroll", () => {
-        if (document.body.classList.contains("reading")) return;
-        const y = window.scrollY;
-        if (y < 80) nav.classList.remove("hidden");
-        else if (y > lastY + 12) nav.classList.add("hidden");
-        else if (y < lastY - 12) nav.classList.remove("hidden");
-        lastY = y;
-      }, { passive: true });
     })();
   </script>
 </body>
