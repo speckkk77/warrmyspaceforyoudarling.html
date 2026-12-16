@@ -31,7 +31,8 @@
 
 * { box-sizing:border-box; margin:0; padding:0; font-family:var(--font-ar),var(--font-en),sans-serif; -webkit-user-select:none; user-select:none; }
 input, textarea, select { -webkit-user-select:text; user-select:text; }
-body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:50px; transition:background .25s,color .25s; }
+body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:40px; transition:background .25s,color .25s; }
+body.in-reader { padding-bottom:0; }
 img { pointer-events:none; -webkit-touch-callout:none; }
 .en-font { font-family:var(--font-en),var(--font-ar),sans-serif; direction:ltr; unicode-bidi:isolate; }
 [hidden] { display:none !important; }
@@ -65,25 +66,17 @@ background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px
 .empty { color:var(--muted); padding:14px 0; }
 h3.sub { color:var(--primary); margin-bottom:10px; }
 
-/* ---------- البوستر: كروت مع صورتها الخاصة خلفها ---------- */
+/* ---------- البوستر: شريط منزلق يمين ويسار ---------- */
 .hero { margin-bottom:22px; }
 .hero-stage { position:relative; height:400px; border-radius:20px; overflow:hidden; touch-action:pan-y; background:var(--surface); contain:layout paint; }
 @media (min-width:640px) { .hero-stage { height:460px; } }
-.hero-shade { position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,.25), rgba(0,0,0,.7)); z-index:1; pointer-events:none; }
-
-/* كل بطاقة تتحرك بالـ transform فقط (بدون left) لتقليل اللاق */
-.hero-item { position:absolute; top:50%; left:50%; width:min(62%,300px); aspect-ratio:3/4;
-transform:translate3d(calc(-50% + var(--dx,0%)), -50%, 0) scale(var(--s,.6));
-opacity:0; z-index:0; cursor:pointer; will-change:transform, opacity;
-transition:transform .5s ease, opacity .5s ease; }
-.hero-item.is-active { --dx:0%; --s:1; opacity:1; z-index:3; cursor:default; }
-.hero-item.is-next { --dx:-62%; --s:.76; opacity:.6; z-index:2; }
-.hero-item.is-prev { --dx:62%; --s:.76; opacity:.6; z-index:2; }
-.hero-item.is-hidden { --dx:0%; --s:.6; opacity:0; z-index:0; pointer-events:none; }
-
-/* الصورة الخاصة بكل كارد تظهر كخلفية مكبّرة حوله */
-.hero-glow { position:absolute; inset:-14px; border-radius:26px; background-size:cover; background-position:center;
-opacity:.35; transform:scale(1.02); z-index:0; }
+.hero-track { position:absolute; top:0; bottom:0; left:0; display:flex; align-items:center; gap:var(--gap,16px);
+--iw:240px; transition:transform .6s cubic-bezier(.4,0,.2,1); will-change:transform; }
+@media (min-width:640px) { .hero-track { --iw:300px; } }
+.hero-item { position:relative; flex:0 0 var(--iw); aspect-ratio:3/4; transform:scale(.8); opacity:.55;
+transition:transform .6s cubic-bezier(.4,0,.2,1), opacity .6s; cursor:pointer; }
+.hero-item.is-active { transform:scale(1); opacity:1; cursor:default; }
+.hero-glow { position:absolute; inset:-14px; border-radius:26px; background-size:cover; background-position:center; opacity:.35; z-index:0; }
 .hero-card { position:absolute; inset:0; border-radius:18px; overflow:hidden; background-size:cover; background-position:center;
 box-shadow:0 10px 24px rgba(0,0,0,.4); z-index:1; }
 .hero-overlay { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.15) 60%, transparent 100%); }
@@ -100,40 +93,41 @@ box-shadow:0 10px 24px rgba(0,0,0,.4); z-index:1; }
 .hero-dot { width:8px; height:8px; border-radius:999px; border:0; padding:0; background:var(--muted); opacity:.5; cursor:pointer; transition:width .3s, opacity .3s; }
 .hero-dot.active { width:22px; opacity:1; background:var(--primary); }
 
-/* ---------- الأعلى تقييماً ---------- */
-.top-row { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; margin-bottom:30px; scrollbar-width:thin; }
-.top-card { flex:0 0 130px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; }
-.top-card img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:var(--surface-2); }
-.top-card-body { padding:8px 9px; }
-.top-card-title { font-weight:700; font-size:.82rem; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.top-card-stars { font-size:.75rem; color:#FACC15; margin-top:3px; direction:ltr; text-align:start; }
-
+/* ---------- البحث والفلاتر ---------- */
 .search-input { width:100%; padding:12px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:1rem; margin-bottom:14px; }
 .filter-panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:18px; display:flex; flex-direction:column; gap:8px; }
 .filter-row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-.filter-label { font-weight:800; font-size:.82rem; color:var(--primary); min-width:60px; }
-.chip { background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:5px 13px; font-size:.84rem; font-weight:600; cursor:pointer; }
-.chip.sm { padding:3px 9px; font-size:.72rem; }
+.filter-label { font-weight:800; font-size:.78rem; color:var(--primary); min-width:50px; }
+.chip { background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:4px 10px; font-size:.78rem; font-weight:600; cursor:pointer; }
+.chip.sm { padding:2px 8px; font-size:.7rem; }
 .chip.active { background:var(--primary); color:var(--bg); border-color:var(--primary); }
-.cat-toggle { background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:4px 12px; font-size:.8rem; font-weight:700; color:var(--primary); cursor:pointer; }
+.cat-toggle { background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:3px 10px; font-size:.75rem; font-weight:700; color:var(--primary); cursor:pointer; }
 .result-count { font-size:.85rem; color:var(--muted); margin-bottom:10px; }
 
-.manhwa-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:18px; margin-bottom:36px; }
+.manhwa-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:14px; margin-bottom:36px; }
 .manhwa-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; transition:transform .2s; }
 .manhwa-card:hover { transform:translateY(-4px); }
 .card-cover { position:relative; }
 .manhwa-card img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:var(--surface-2); }
-.rating-badge { position:absolute; top:8px; inset-inline-start:8px; background:rgba(0,0,0,.6); color:#fff; padding:3px 9px; border-radius:999px; font-size:.78rem; font-weight:700; }
-.manhwa-card-body { padding:10px 12px; }
-.manhwa-card-title { font-weight:700; font-size:.98rem; margin-bottom:3px; }
-.manhwa-card-sub { font-size:.78rem; color:var(--muted); }
+.rating-badge { position:absolute; top:6px; inset-inline-start:6px; background:rgba(0,0,0,.6); color:#fff; padding:2px 7px; border-radius:999px; font-size:.7rem; font-weight:700; }
+.manhwa-card-body { padding:8px 10px; }
+.manhwa-card-title { font-weight:700; font-size:.88rem; margin-bottom:2px; }
+.manhwa-card-sub { font-size:.72rem; color:var(--muted); }
 
-.latest-grid { display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:0; }
+.latest-grid { display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:30px; }
 .latest-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px;
 display:flex; justify-content:space-between; align-items:center; cursor:pointer; gap:10px; }
 .badge { background:var(--accent); color:#111; padding:3px 9px; border-radius:999px; font-size:.75rem; font-weight:700; white-space:nowrap; }
 .latest-card .badge { display:inline-block; min-width:64px; text-align:center; padding:8px 16px; margin-inline-start:16px;
 border-radius:999px; background:var(--primary); color:var(--bg); white-space:nowrap; flex-shrink:0; }
+
+/* ---------- الأعلى تقييماً ---------- */
+.top-row { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px; scrollbar-width:thin; }
+.top-card { flex:0 0 110px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; }
+.top-card img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:var(--surface-2); }
+.top-card-body { padding:6px 7px; }
+.top-card-title { font-weight:700; font-size:.75rem; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.top-card-stars { font-size:.68rem; color:#FACC15; margin-top:2px; direction:ltr; text-align:start; }
 
 /* ---------- صفحة العمل ---------- */
 .mw-page { position:relative; }
@@ -141,20 +135,28 @@ border-radius:999px; background:var(--primary); color:var(--bg); white-space:now
 opacity:.18; pointer-events:none;
 -webkit-mask-image:linear-gradient(to bottom, #000 10%, transparent 100%); mask-image:linear-gradient(to bottom, #000 10%, transparent 100%); }
 .mw-content { position:relative; z-index:1; }
-.mw-page .details-box { background:transparent; border:none; padding:0; display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
-.mw-page .details-box > div:first-child { flex:0 0 220px; width:220px; }
-.details-cover { width:220px; max-width:100%; border-radius:10px; object-fit:cover; background:var(--surface-2); display:block; }
-.details-info { flex:1 1 280px; min-width:0; }
-.details-info h1 { font-size:1.65rem; color:var(--primary); margin-bottom:4px; }
-.meta-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-.tag { background:var(--surface-2); border:1px solid var(--border); padding:4px 12px; border-radius:8px; font-size:.82rem; font-weight:600; color:var(--text); cursor:pointer; }
-.story-text { line-height:1.75; }
-.start-btn { width:100%; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px; font-size:1rem; border-radius:12px; margin:12px 0; }
-.start-btn small { font-size:.75rem; opacity:.85; font-weight:600; }
-.rating-box { margin:10px 0 14px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); }
+.mw-page .details-box { background:transparent; border:none; padding:0; display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+.mw-page .details-box > div:first-child { flex:0 0 150px; width:150px; }
+.details-cover { width:150px; max-width:100%; border-radius:10px; object-fit:cover; background:var(--surface-2); display:block; }
+.details-info { flex:1 1 260px; min-width:0; }
+.details-info h1 { font-size:1.4rem; color:var(--primary); margin-bottom:4px; }
+.meta-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.tag { background:var(--surface-2); border:1px solid var(--border); padding:3px 10px; border-radius:8px; font-size:.78rem; font-weight:600; color:var(--text); cursor:pointer; }
+.genre-row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+.icon-chip { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:30px; min-width:34px; padding:0 9px; border-radius:999px;
+border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:.8rem; font-weight:700; cursor:pointer; }
+.icon-chip svg { width:15px; height:15px; }
+.icon-chip.on { background:var(--primary); color:var(--bg); border-color:var(--primary); }
+.rating-box { margin:0 0 12px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); }
 .stars-row { display:flex; gap:4px; margin-top:8px; direction:ltr; }
-.star-btn { background:none; border:0; font-size:1.7rem; line-height:1; color:var(--border); cursor:pointer; padding:0 2px; }
+.star-btn { background:none; border:0; font-size:1.6rem; line-height:1; color:var(--border); cursor:pointer; padding:0 2px; }
 .star-btn.on { color:#FACC15; }
+.story-box { margin-bottom:12px; }
+.story-text { line-height:1.75; font-size:.92rem; }
+.story-text.clamped { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+.more-btn { margin-top:6px; background:none; border:0; color:var(--primary); font-weight:800; font-size:.82rem; cursor:pointer; padding:0; }
+.start-btn { width:100%; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px; font-size:1rem; border-radius:12px; margin:4px 0 12px; }
+.start-btn small { font-size:.75rem; opacity:.85; font-weight:600; }
 .chapters-panel { background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:18px; }
 .chapter-item { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--border); cursor:pointer; }
 .chapter-item:last-child { border-bottom:none; }
@@ -174,7 +176,7 @@ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
 .reader-end { margin:18px auto; max-width:360px; padding:10px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); text-align:center; font-size:.85rem; }
 .reader-end p { margin-bottom:0; }
 .reader-end-btns { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
-.resume-pill { position:fixed; bottom:58px; left:50%; transform:translateX(-50%); display:flex; gap:6px; padding:5px; border-radius:999px;
+.resume-pill { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); display:flex; gap:6px; padding:5px; border-radius:999px;
 background:var(--surface); border:1px solid var(--primary); box-shadow:0 8px 24px rgba(0,0,0,.3); z-index:150; }
 .resume-pill button { border:0; border-radius:999px; padding:8px 14px; font-weight:700; font-size:.8rem; cursor:pointer; white-space:nowrap; }
 .resume-pill .go { background:var(--primary); color:var(--bg); }
@@ -207,15 +209,20 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 .item-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); border-radius:8px; margin-bottom:8px; cursor:pointer; }
 #commentsList > div { color: var(--text); }
 #commentForm input[type="file"] { color: var(--muted); }
+.welcome-text { line-height:1.9; font-size:.85rem; color:var(--muted); text-align:center; }
+.welcome-text p { margin-bottom:8px; }
 
-/* ---------- الترحيب: النص في آخر الصفحة + شريط إنستا ثابت ونحيف ---------- */
+/* ---------- الشريط السفلي الثابت: ترحيب متحرك + إنستقرام ---------- */
 .bottom-bar { position:fixed; bottom:0; left:0; right:0; height:34px; z-index:90;
 background:var(--surface); border-top:1px solid var(--border);
-display:flex; justify-content:space-between; align-items:center; gap:10px;
-padding:0 12px; padding-bottom:env(safe-area-inset-bottom, 0px); font-size:.72rem; color:var(--muted); }
-.bottom-msg { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
-.bottom-bar a { display:flex; align-items:center; gap:6px; color:var(--text); text-decoration:none; font-weight:600; }
-.bottom-bar svg { width:14px; height:14px; }
+display:flex; align-items:center; gap:6px; padding:0 6px; padding-bottom:env(safe-area-inset-bottom, 0px); }
+body.in-reader .bottom-bar { display:none; }
+.bottom-marquee { flex:1; min-width:0; overflow:hidden; white-space:nowrap; cursor:pointer; }
+.bottom-marquee-track { display:inline-flex; animation:marquee 40s linear infinite; will-change:transform; }
+.bottom-marquee-track span { flex:0 0 auto; padding-inline-end:48px; font-size:.72rem; color:var(--muted); }
+@keyframes marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+.bottom-ig { flex:0 0 auto; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; color:var(--text); border:1px solid var(--border); }
+.bottom-ig svg { width:14px; height:14px; }
 </style>
 </head>
 <body oncontextmenu="return false;">
@@ -293,6 +300,27 @@ padding:0 12px; padding-bottom:env(safe-area-inset-bottom, 0px); font-size:.72re
 </div>
 </div>
 
+<div class="modal-backdrop" id="welcomeModal">
+<div class="modal-box">
+<div class="welcome-text">
+<p>في الثقافة الآسيوية، يرمز <b style="color:var(--text);">«يُوَان»</b> إلى الخيط الخفي الذي يربط الأرواح، والشرارة التي تصنع كل بداية...</p>
+<p>ومن هنا انطلقت منصتنا للويب تون؛ بوابتك القادمة لعوالم لا تنتهي من الشغف والخيال! ✨</p>
+<div style="margin:10px 0; opacity:.7;">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>
+<p><b style="color:var(--text);">تعليمات:</b></p>
+<p>• عدم نشر الموقع في السوشال ميديا.<br>• عدم أخذ ترجماتي ونشرها في مكان آخر.</p>
+<div style="margin:10px 0; opacity:.7;">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>
+<p>أتمنى لكم قراءة ممتعة<br>رأيكم يهمني.</p>
+<p dir="ltr" style="font-style:italic; font-size:.9em; opacity:.85;">Where destiny meets passion, and unforgettable stories begin! ✨</p>
+<p dir="ltr" style="margin-top:12px;">
+<a href="https://www.instagram.com/huan.2l" target="_blank" rel="noopener noreferrer" class="en-font" style="color:var(--primary); font-weight:700; text-decoration:none;">@huan.2l</a>
+</p>
+</div>
+<div style="display:flex; justify-content:center; margin-top:14px;">
+<button class="btn secondary" onclick="closeModal('welcomeModal')">إغلاق</button>
+</div>
+</div>
+</div>
+
 <div class="modal-backdrop" id="loginModal">
 <div class="modal-box" style="max-width:380px;">
 <h3 class="sub">دخول المالكة</h3>
@@ -312,12 +340,13 @@ onkeydown="if(event.key==='Enter') verifyOwnerPass()" />
 </div>
 </div>
 
-<!-- الشريط السفلي الثابت (نحيف): الترحيب كامل + الإنستقرام -->
+<!-- الشريط السفلي الثابت: الترحيب كامل يتحرك + رابط الإنستقرام -->
 <div class="bottom-bar" id="bottomBar">
-<span class="bottom-msg">أتمنى لكم قراءة ممتعة ✨ رأيكم يهمني</span>
-<a href="https://www.instagram.com/huan.2l" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+<div class="bottom-marquee" onclick="openWelcome()" title="عرض الرسالة كاملة">
+<div class="bottom-marquee-track" id="marqueeTrack"></div>
+</div>
+<a class="bottom-ig" href="https://www.instagram.com/huan.2l" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>
-<span class="en-font">@huan.2l</span>
 </a>
 </div>
 
@@ -348,6 +377,7 @@ user: "manhwa_empire_user",
 history: "manhwa_empire_history",
 follows: "manhwa_empire_follows"
 };
+const WELCOME_LINE = "في الثقافة الآسيوية، يرمز «يُوَان» إلى الخيط الخفي الذي يربط الأرواح، والشرارة التي تصنع كل بداية... ✦ ومن هنا انطلقت منصتنا للويب تون؛ بوابتك القادمة لعوالم لا تنتهي من الشغف والخيال! ✨ ✦ تعليمات: • عدم نشر الموقع في السوشال ميديا. • عدم أخذ ترجماتي ونشرها في مكان آخر. ✦ أتمنى لكم قراءة ممتعة، رأيكم يهمني. ✦ Where destiny meets passion, and unforgettable stories begin! ✨";
 
 let DATA = { categories: [], categoryRows: [], manhwas: [] };
 let SETTINGS = { siteName: "مكتبة المانهوا", fontAr: "Cairo", fontEn: "Poppins", heroIds: [] };
@@ -407,6 +437,14 @@ p.hidden = !p.hidden;
 document.addEventListener("click", e => {
 if (!e.target.closest(".navbar")) $("settingsPanel").hidden = true;
 });
+
+/* ---------- الشريط السفلي ---------- */
+function renderMarquee() {
+const t = $("marqueeTrack");
+if (!t) return;
+t.innerHTML = `<span>${esc(WELCOME_LINE)}</span><span>${esc(WELCOME_LINE)}</span>`;
+}
+function openWelcome() { openModal("welcomeModal"); }
 
 /* ---------- الصور والملفات ---------- */
 function compressBlob(file, maxW = 800, quality = 0.8) {
@@ -725,6 +763,7 @@ ${body}
 function render() {
 cleanupReader();
 const v = currentView.page;
+document.body.classList.toggle("in-reader", v === "reader");
 if (v === "home") renderHome();
 else if (v === "manhwa") renderManhwa();
 else if (v === "reader") renderReader();
@@ -888,7 +927,7 @@ ${ratingBadge(m.id)}
 </div>`;
 }
 
-/* ---------- البوستر: سلايدر بالكروت الجانبية ---------- */
+/* ---------- البوستر: شريط منزلق يمين ويسار مع تغيير كل 5 ثواني ---------- */
 const HERO_COUNT = 5;
 const HERO_INTERVAL = 5000;
 
@@ -907,27 +946,17 @@ return [...DATA.manhwas]
 .slice(0, n);
 }
 
-/* يحدد شكل الكرت حسب موقعه من الكرت الحالي */
-function heroCls(k, cur, n) {
-const off = ((k - cur) % n + n) % n;
-if (off === 0) return "is-active";
-if (off === 1) return "is-next";
-if (off === n - 1) return "is-prev";
-return "is-hidden";
-}
-
 function renderHero() {
 const works = latestWorks();
 if (!works.length) return "";
 heroIndex = 0;
-const n = works.length;
 
 const items = works.map((w, i) => {
 const tags = [w.type, w.status, ...w.genres.slice(0, 2)]
 .map(t => `<span>${esc(t)}</span>`).join("");
 const img = esc(w.cover);
 return `
-<div class="hero-item ${heroCls(i, 0, n)}" data-index="${i}">
+<div class="hero-item ${i === 0 ? "is-active" : ""}" data-index="${i}">
 <div class="hero-glow" style="background-image:url('${img}')"></div>
 <div class="hero-card" style="background-image:url('${img}')">
 <div class="hero-overlay"></div>
@@ -950,33 +979,50 @@ const dots = works.map((_, i) =>
 return `
 <section class="hero">
 <div class="hero-stage" id="heroStage">
-<div class="hero-shade"></div>
-${items}
+<div class="hero-track" id="heroTrack">${items}</div>
 </div>
 <div class="hero-dots" id="heroDots">${dots}</div>
 </section>`;
 }
 
+/* يحرّك الشريط أفقياً بحيث تكون البطاقة الحالية في المنتصف */
+function positionHero(animate = true) {
+const stage = $("heroStage"), track = $("heroTrack");
+if (!stage || !track) return;
+const count = track.children.length;
+if (!count) return;
+const sw = stage.clientWidth;
+const iw = Math.min(sw * 0.62, 300);
+const gap = 16;
+track.style.setProperty("--iw", iw + "px");
+track.style.setProperty("--gap", gap + "px");
+const x = sw / 2 - (heroIndex * (iw + gap) + iw / 2);
+if (!animate) track.style.transition = "none";
+track.style.transform = `translate3d(${x}px, 0, 0)`;
+if (!animate) {
+void track.offsetWidth;
+track.style.transition = "";
+}
+}
+
 function showHero(i) {
-const stage = $("heroStage");
-if (!stage) return;
-const items = stage.querySelectorAll(".hero-item");
+const track = $("heroTrack");
+if (!track) return;
+const items = track.children;
 const dots = document.querySelectorAll("#heroDots .hero-dot");
 const n = items.length;
 if (!n) return;
 heroIndex = ((i % n) + n) % n;
 
-items.forEach((el, k) => {
-el.classList.remove("is-active", "is-next", "is-prev", "is-hidden");
-el.classList.add(heroCls(k, heroIndex, n));
-});
+[...items].forEach((el, k) => el.classList.toggle("is-active", k === heroIndex));
 dots.forEach((d, k) => d.classList.toggle("active", k === heroIndex));
+positionHero(true);
 }
 
 function startHero() {
 stopHero();
-const stage = $("heroStage");
-if (!stage || stage.querySelectorAll(".hero-item").length < 2) return;
+const track = $("heroTrack");
+if (!track || track.children.length < 2) return;
 heroTimer = setInterval(() => {
 if (!heroPaused) showHero(heroIndex + 1);
 }, HERO_INTERVAL);
@@ -995,7 +1041,7 @@ startHero();
 return;
 }
 const item = e.target.closest(".hero-item");
-if (item && $("heroStage") && $("heroStage").contains(item) && !item.classList.contains("is-active")) {
+if (item && $("heroTrack") && $("heroTrack").contains(item) && !item.classList.contains("is-active")) {
 showHero(Number(item.dataset.index));
 startHero();
 }
@@ -1007,6 +1053,8 @@ if (e.target.closest("#heroStage")) heroPaused = true;
 document.addEventListener("mouseout", e => {
 if (e.target.closest("#heroStage")) heroPaused = false;
 });
+
+window.addEventListener("resize", () => positionHero(false));
 
 /* ---------- الأعلى تقييماً ---------- */
 function starsText(avg) {
@@ -1044,15 +1092,15 @@ function renderHome() {
 stopHero();
 $("app").innerHTML = `
 ${renderHero()}
-<h2 class="section-title">الأعلى تقييماً</h2>
-<div id="topArea"></div>
 <h2 class="section-title">البحث عن الأعمال</h2>
 <input id="searchInput" class="search-input" placeholder="البحث بالاسم العربي أو الإنجليزي..."
 value="${esc(filters.search)}" oninput="filters.search=this.value; renderResults();" />
 <div id="filterArea"></div>
 <div id="resultsArea"></div>
 <h2 class="section-title">أحدث الفصول المضافة</h2>
-<div id="latestArea"></div>`;
+<div id="latestArea"></div>
+<h2 class="section-title">الأعلى تقييماً</h2>
+<div id="topArea"></div>`;
 
 const stage = $("heroStage");
 if (stage) {
@@ -1067,6 +1115,7 @@ if (Math.abs(dx) > 40) { showHero(heroIndex + (dx < 0 ? 1 : -1)); startHero(); }
 renderTop();
 renderResults();
 renderLatest();
+requestAnimationFrame(() => positionHero(false));
 startHero();
 }
 
@@ -1114,6 +1163,17 @@ $("latestArea").innerHTML = latest.length
 }
 
 /* ---------- صفحة العمل ---------- */
+function toggleRatePanel() {
+const p = $("ratePanel");
+if (p) p.hidden = !p.hidden;
+}
+
+function toggleStory(btn) {
+const t = btn.previousElementSibling;
+t.classList.toggle("clamped");
+btn.textContent = t.classList.contains("clamped") ? "المزيد" : "إخفاء";
+}
+
 function renderManhwa() {
 stopHero();
 const m = DATA.manhwas.find(x => x.id === currentView.manhwaId);
@@ -1121,6 +1181,8 @@ if (!m) return goHome();
 const following = !!loadFollows()[m.id];
 const saved = loadHistory()[m.id];
 const hasSaved = saved && m.chapters[saved.chapterIndex];
+const storyLong = (m.story || "").length > 160;
+const avg = RATINGS.stats[m.id] ? RATINGS.stats[m.id].avg : "—";
 
 const startBtn = !m.chapters.length ? "" : hasSaved
 ? `<button class="btn start-btn" onclick="openChapter('${m.id}', ${saved.chapterIndex})">
@@ -1143,27 +1205,31 @@ $("app").innerHTML = `
 <div class="details-box">
 <div>
 <img class="details-cover" src="${m.cover}" alt="${esc(m.titleAr)}" />
-${(m.covers || []).length > 1 ? `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">${m.covers.map(c => `<button type="button" onclick="document.querySelector('.details-cover').src='${c}'" style="border:none; padding:0; background:none; cursor:pointer;"><img src="${c}" style="width:52px; height:70px; object-fit:cover; border-radius:6px;" /></button>`).join("")}</div>` : ""}
+${(m.covers || []).length > 1 ? `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">${m.covers.map(c => `<button type="button" onclick="document.querySelector('.details-cover').src='${c}'" style="border:none; padding:0; background:none; cursor:pointer;"><img src="${c}" style="width:44px; height:60px; object-fit:cover; border-radius:6px;" /></button>`).join("")}</div>` : ""}
 </div>
 <div class="details-info">
 <h1>${esc(m.titleAr)}</h1>
-<div class="en-font" style="color:var(--muted); margin-bottom:12px;">${esc(m.titleEn)}</div>
+<div class="en-font" style="color:var(--muted); margin-bottom:10px; font-size:.9rem;">${esc(m.titleEn)}</div>
 <div class="meta-tags">
 <span class="tag">${esc(m.type)}</span>
 <span class="tag">${esc(m.status)}</span>
 <span class="tag">عدد الفصول: ${m.chapters.length}</span>
 </div>
-<div class="meta-tags">
+<div class="genre-row">
 ${m.genres.map(g => `<button class="tag" data-filter-key="cat" data-filter-val="${esc(g)}">${esc(g)}</button>`).join("")}
-</div>
-${startBtn}
-<div style="margin-bottom:12px;">
-<button class="btn ${following ? "secondary" : ""}" onclick="toggleFollow('${m.id}')">
-${following ? "إلغاء المتابعة" : "متابعة"}
+<button class="icon-chip ${following ? "on" : ""}" onclick="toggleFollow('${m.id}')" title="${following ? "إلغاء المتابعة" : "متابعة"}" aria-label="متابعة">
+<svg viewBox="0 0 24 24" fill="${following ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+</button>
+<button class="icon-chip" onclick="toggleRatePanel()" title="التقييم" aria-label="التقييم">
+★ <span class="en-font">${avg}</span>
 </button>
 </div>
-${ratingBoxHTML(m.id)}
-<p class="story-text">${esc(m.story)}</p>
+<div id="ratePanel" class="rating-box" hidden>${ratingBoxHTML(m.id)}</div>
+<div class="story-box">
+<p class="story-text ${storyLong ? "clamped" : ""}">${esc(m.story)}</p>
+${storyLong ? `<button class="more-btn" onclick="toggleStory(this)">المزيد</button>` : ""}
+</div>
+${startBtn}
 </div>
 </div>
 <div class="chapters-panel" style="margin-top:24px;">
@@ -1523,8 +1589,8 @@ const passBody = `
 
 $("app").innerHTML = `
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
-<h2 class="section-title" style="margin:0;">لوحة تحكم المالكة</h2>
-<button class="btn danger" onclick="logoutOwner()">الخروج من وضع المالكة</button>
+<h2 class="section-title" style="margin:0;">لوحة تحكم المالك</h2>
+<button class="btn danger" onclick="logoutOwner()">الخروج من وضع المالك</button>
 </div>
 
 ${sec("hero", "1. البوستر الرئيسي", heroBody)}
@@ -1849,15 +1915,13 @@ const stars = [1, 2, 3, 4, 5].map(n =>
 ).join("");
 
 return `
-<div class="rating-box">
 <div>
 <strong>${s ? s.avg : "—"}</strong>
 <span class="muted"> / 5 ⭐ • ${s ? s.count : 0} تقييم</span>
 </div>
 ${user.name
 ? `<div class="stars-row">${stars}</div>`
-: `<p class="muted" style="font-size:.82rem; margin-top:6px;">تسجيل الدخول من "حسابي" مطلوب للتقييم.</p>`}
-</div>`;
+: `<p class="muted" style="font-size:.8rem; margin-top:6px;">تسجيل الدخول من "حسابي" مطلوب للتقييم.</p>`}`;
 }
 
 async function rateManhwa(id, score) {
@@ -2011,6 +2075,7 @@ renderProfile();
 
 /* ---------- بدء التشغيل ---------- */
 setTheme(localStorage.getItem(KEYS.theme) || "neutral");
+renderMarquee();
 (async () => {
 try { await fetchAll(); }
 catch (e) { console.error("تعذر جلب البيانات:", e); }
