@@ -211,9 +211,12 @@ border-radius:999px; border:1px solid var(--border); background:var(--surface-2)
 .rd-chap span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .rd-chap svg, .rd-set svg { width:10px; height:10px; flex-shrink:0; transition:transform .2s; }
 .rd-chap.open svg, .rd-set.open svg { transform:rotate(180deg); }
-.rd-list { position:absolute; top:100%; left:0; right:0; z-index:40; margin-top:6px; display:grid; grid-template-columns:repeat(auto-fill,44px); justify-content:start; gap:6px; height:270px; overflow-y:auto; padding:10px; border-radius:12px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,.25); }
-.rd-list button { display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:.75rem; font-weight:800; cursor:pointer; }
-.rd-list button.cur { background:var(--primary); color:var(--bg); border-color:var(--primary); }
+.rd-list { position:absolute; top:100%; left:0; right:0; z-index:40; margin-top:6px; display:flex; flex-direction:column; gap:4px; height:270px; overflow-y:auto; padding:8px; border-radius:12px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,.25); }
+.rd-row { display:flex; align-items:center; gap:10px; width:100%; padding:6px 8px; border:0; border-radius:10px; background:transparent; color:var(--text); cursor:pointer; text-align:start; }
+.rd-row.cur { background:var(--surface-2); }
+.rd-num { flex-shrink:0; width:30px; height:30px; display:grid; place-items:center; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-weight:800; font-size:.72rem; }
+.rd-row.cur .rd-num { background:var(--primary); color:var(--bg); border-color:var(--primary); }
+.rd-name { font-size:.78rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .end-nav { display:flex; flex-direction:column; gap:8px; margin:18px 0; }
 .end-nav-row { display:flex; gap:8px; }
 .end-nav-row .btn { flex:1; }
