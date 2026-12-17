@@ -1556,14 +1556,19 @@ applyReaderLook();
 
 /* يثبّت القائمة أو اللوحة أسفل الشريط مباشرة ليبقى مكانها ثابتاً عند النزول */
 function placeReaderDrop(el) {
-const bar = document.querySelector(".rd-bar");
-if (!el || !bar) return;
-const r = bar.getBoundingClientRect();
-el.style.top = (Math.max(r.bottom, 8) + 6) + "px";
-el.style.left = r.left + "px";
-el.style.width = r.width + "px";
+  const bar = document.querySelector(".rd-bar");
+  if (!el || !bar) return;
+  const r = bar.getBoundingClientRect();
+  el.style.top = (Math.max(r.bottom, 8) + 6) + "px";
+  if (el.id === "rdChapters") {
+    el.style.left = "50%";
+    el.style.transform = "translateX(-50%)";
+    el.style.width = "min(92vw, 340px)";
+  } else {
+    el.style.left = r.left + "px";
+    el.style.width = r.width + "px";
+  }
 }
-
 function placeOpenDrops() {
 if (rdChaptersOpen) placeReaderDrop($("rdChapters"));
 if (rdSettingsOpen) placeReaderDrop($("rdSettings"));
