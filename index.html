@@ -115,6 +115,19 @@ display:flex; justify-content:space-between; align-items:center; cursor:pointer;
 border-radius:999px; background:var(--primary); color:var(--bg); white-space:nowrap; flex-shrink:0; }
 
 /* ---------- الأعلى تقييماً ---------- */
+.lt-grid { display:flex; flex-direction:column; gap:14px; margin-bottom:30px; }
+.lt-card { display:flex; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px; }
+.lt-cover { position:relative; flex:0 0 110px; }
+.lt-cover img { width:110px; aspect-ratio:3/4; object-fit:cover; border-radius:12px; display:block; background:var(--surface-2); }
+.lt-type { position:absolute; top:6px; inset-inline-start:6px; background:rgba(0,0,0,.65); color:#fff; font-size:.65rem; font-weight:700; padding:2px 8px; border-radius:999px; }
+.lt-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.lt-head { display:flex; flex-direction:column; gap:4px; }
+.lt-title { font-weight:800; font-size:.95rem; line-height:1.4; }
+.lt-status { font-size:.72rem; color:var(--muted); display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.lt-dot { width:7px; height:7px; border-radius:50%; background:#22C55E; display:inline-block; }
+.lt-rate { color:#FACC15; font-weight:700; }
+.lt-row { display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); font-size:.82rem; font-weight:700; cursor:pointer; }
+.lt-go { font-size:.7rem; color:var(--primary); font-weight:800; }
 .top-row { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px; scrollbar-width:thin; }
 .top-card { flex:0 0 110px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; }
 .top-card img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:var(--surface-2); }
@@ -178,9 +191,9 @@ display:flex; flex-direction:column; gap:10px; }
 .row-wrap { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 .reader-pages.vertical { width:100%; display:flex; flex-direction:column; line-height:0; }
 .reader-pages.vertical img { width:100%; height:auto; display:block; min-height:120px; background:var(--surface-2); }
-.reader-pages.horizontal { width:100%; text-align:center; cursor:pointer; }
-.reader-pages.horizontal img { max-width:100%; max-height:86vh; display:none; margin:0 auto; }
-.reader-pages.horizontal img.current-slide { display:block; }
+.reader-pages.horizontal { width:100%; position:relative; height:calc(100vh - 170px); min-height:340px; cursor:pointer; }
+.reader-pages.horizontal img { position:absolute; inset:0; margin:auto; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; opacity:0; visibility:hidden; }
+.reader-pages.horizontal img.current-slide { opacity:1; visibility:visible; }
 .chapter-box { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:18px 0; }
 .page-bar { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0 8px; }
 .page-bar span { font-size:.85rem; min-width:60px; text-align:center; direction:ltr; }
@@ -198,24 +211,26 @@ border-radius:999px; border:1px solid var(--border); background:var(--surface-2)
 .rd-chap span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .rd-chap svg, .rd-set svg { width:10px; height:10px; flex-shrink:0; transition:transform .2s; }
 .rd-chap.open svg, .rd-set.open svg { transform:rotate(180deg); }
-.rd-list { display:flex; flex-direction:column; gap:2px; max-height:240px; overflow-y:auto; margin-top:6px; padding-top:6px; border-top:1px solid var(--border); }
-.rd-list button { text-align:start; background:none; border:0; padding:7px 8px; border-radius:6px; color:var(--text); font-size:.8rem; cursor:pointer; }
+.rd-list { position:absolute; top:100%; left:0; right:0; z-index:40; margin-top:6px; display:flex; flex-direction:column; gap:4px; max-height:60vh; overflow-y:auto; padding:8px; border-radius:12px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,.25); }
+.rd-list button { display:flex; align-items:center; gap:10px; text-align:start; background:none; border:0; padding:8px; border-radius:10px; color:var(--text); font-size:.85rem; cursor:pointer; }
+.rd-list .num { flex-shrink:0; min-width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:var(--surface-2); border:1px solid var(--border); font-weight:800; font-size:.8rem; }
+.rd-list button.cur .num { background:#DC2626; color:#fff; border-color:#DC2626; }
 .rd-list button.cur { background:var(--primary); color:var(--bg); font-weight:700; }
 .rd-set { width:100%; height:24px; margin-top:4px; display:flex; align-items:center; justify-content:center; gap:6px;
 background:none; border:0; color:var(--muted); font-size:.72rem; font-weight:700; cursor:pointer; }
-.rd-panel { display:flex; flex-direction:column; gap:10px; padding-top:10px; margin-top:4px; border-top:1px solid var(--border); }
+.rd-panel { position:absolute; top:100%; left:0; right:0; z-index:40; margin-top:6px; display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:12px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,.25); }
 .rd-label { font-size:.72rem; color:var(--muted); }
 .rd-seg { display:flex; gap:6px; margin-top:6px; }
 .rd-seg button { flex:1; padding:7px 4px; font-size:.75rem; border-radius:8px; border:1px solid var(--border);
 background:var(--surface-2); color:var(--text); cursor:pointer; }
 .rd-seg button.active { background:#DC2626; color:#fff; border-color:#DC2626; }
 .rd-slider { width:100%; accent-color:#DC2626; margin-top:6px; }
-.rd-stage { --rd-bg:#000; --rd-bright:1; background:var(--rd-bg); filter:brightness(var(--rd-bright)); border-radius:10px; padding:8px 0; }
+.rd-stage { --rd-bright:1; filter:brightness(var(--rd-bright)); border-radius:10px; padding:8px 0; }
 .rd-stage[data-rbg="white"] { --rd-bg:#FFFFFF; }
 .rd-stage[data-rbg="cream"] { --rd-bg:#F1EAD8; }
 .rd-stage[data-rbg="dark"] { --rd-bg:#1A1A1A; }
 .rd-stage[data-rbg="black"] { --rd-bg:#000000; }
-.rd-stage h2 { color:#EEE; }
+.rd-stage h2 { color:var(--text); }
 .rd-stage[data-rbg="white"] h2, .rd-stage[data-rbg="cream"] h2 { color:#111; }
 
 /* ---------- لوحة المالكة ---------- */
@@ -1307,18 +1322,31 @@ $("resultsArea").innerHTML = list.length
 }
 
 function renderLatest() {
-const latest = [];
-DATA.manhwas.forEach(m => m.chapters.forEach((ch, idx) => latest.push({ m, ch, idx })));
-latest.reverse();
-$("latestArea").innerHTML = latest.length
-? `<div class="latest-grid">${latest.map(({ m, ch, idx }) => `
-<div class="latest-card" onclick="openChapter('${m.id}', ${idx})">
-<div>
-<div style="font-weight:700; font-size:.92rem;">${esc(displayTitle(m))} — ${esc(ch.title)}</div>
-${subTitle(m) ? `<div class="en-font" style="font-size:.78rem; color:var(--muted);">${esc(subTitle(m))}</div>` : ""}
+const groups = DATA.manhwas
+.filter(m => m.chapters.length)
+.map(m => ({ m, last: lastChapterAt(m), list: m.chapters.map((ch, idx) => ({ ch, idx })).reverse() }))
+.sort((a, b) => b.last - a.last);
+$("latestArea").innerHTML = groups.length
+? `<div class="lt-grid">${groups.map(({ m, list }) => {
+const rate = RATINGS.stats[m.id] ? `<span class="lt-rate">★ ${RATINGS.stats[m.id].avg}</span>` : "";
+return `
+<div class="lt-card">
+<div class="lt-cover">
+<img src="${esc(m.cover)}" alt="${esc(displayTitle(m))}" loading="lazy" />
+<span class="lt-type">${esc(m.type)}</span>
 </div>
-<span class="badge">اقرأ</span>
-</div>`).join("")}</div>`
+<div class="lt-info">
+<div class="lt-head">
+<div class="lt-title">${esc(displayTitle(m))}</div>
+<div class="lt-status"><span class="lt-dot"></span>${esc(m.status)} ${rate}</div>
+</div>
+${list.slice(0, 4).map(({ ch, idx }) => `
+<div class="lt-row" onclick="openChapter('${m.id}', ${idx})">
+<span>${esc(ch.title)}</span><span class="lt-go">اقرأ</span>
+</div>`).join("")}
+</div>
+</div>`;
+}).join("")}</div>`
 : `<p class="empty">لا توجد فصول بعد.</p>`;
 }
 
@@ -1501,8 +1529,8 @@ if (st) {
 st.dataset.rbg = readerBg;
 st.style.setProperty("--rd-bright", readerBright / 100);
 }
-document.querySelectorAll("[data-rd-bg]").forEach(b =>
-b.classList.toggle("active", b.dataset.rdBg === readerBg));
+document.querySelectorAll("[data-rd-theme]").forEach(b =>
+b.classList.toggle("active", b.dataset.rdTheme === document.documentElement.getAttribute("data-theme")));
 const v = $("rdBrightVal");
 if (v) v.textContent = readerBright + "%";
 }
@@ -1535,6 +1563,29 @@ if (el) el.hidden = !rdSettingsOpen;
 if (btn) btn.classList.toggle("open", rdSettingsOpen);
 }
 
+/* يغيّر ثيم الموقع كله (نفس ألوان الهيدر) ويحدّث حالة الأزرار */
+function setReaderTheme(t) {
+setTheme(t);
+applyReaderLook();
+}
+
+function rdThemeActive(t) {
+return document.documentElement.getAttribute("data-theme") === t ? "active" : "";
+}
+
+/* يخفي قائمة الفصول والإعدادات عند الضغط خارج الشريط */
+document.addEventListener("click", e => {
+if (e.target.closest && e.target.closest(".rd-bar")) return;
+if (!rdSettingsOpen && !rdChaptersOpen) return;
+rdSettingsOpen = false;
+rdChaptersOpen = false;
+const s = $("rdSettings"), c = $("rdChapters"), sbtn = $("rdSettingsBtn"), cbtn = $("rdChapBtn");
+if (s) s.hidden = true;
+if (c) c.hidden = true;
+if (sbtn) sbtn.classList.remove("open");
+if (cbtn) cbtn.classList.remove("open");
+});
+
 /* تغيير وضع القراءة: شريط طويل (عمودي) أو صفحة واحدة (أفقي) */
 function setReaderMode(mode) {
 if (readerMode === mode) return;
@@ -1563,7 +1614,7 @@ const nextAttr = idx < m.chapters.length - 1 ? `onclick="openChapter('${m.id}', 
 
 /* قائمة الفصول: من الأحدث للأول، والفصل الحالي مظلل */
 const chapterListHTML = m.chapters.map((c, i) => ({ c, i })).reverse().map(({ c, i }) =>
-`<button class="${i === idx ? "cur" : ""}" onclick="openChapter('${m.id}', ${i})">${esc(c.title)}</button>`).join("");
+`<button class="${i === idx ? "cur" : ""}" onclick="openChapter('${m.id}', ${i})"><span class="num">${(String(c.title).match(/\d+/) || [i + 1])[0]}</span><span>${esc(c.title)}</span></button>`).join("");
 
 $("app").innerHTML = `
 <div class="reader-shell">
@@ -1594,12 +1645,13 @@ $("app").innerHTML = `
 
 <div class="rd-panel" id="rdSettings" ${rdSettingsOpen ? "" : "hidden"}>
 <div>
-<div class="rd-label">خلفية الفصل</div>
+<div class="rd-label">ثيم الموقع</div>
 <div class="rd-seg">
-<button data-rd-bg="white" class="${readerBg === "white" ? "active" : ""}" onclick="setReaderBg('white')">فاتح</button>
-<button data-rd-bg="cream" class="${readerBg === "cream" ? "active" : ""}" onclick="setReaderBg('cream')">ورقي</button>
-<button data-rd-bg="dark" class="${readerBg === "dark" ? "active" : ""}" onclick="setReaderBg('dark')">داكن</button>
-<button data-rd-bg="black" class="${readerBg === "black" ? "active" : ""}" onclick="setReaderBg('black')">أسود</button>
+<button data-rd-theme="neutral" class="${rdThemeActive("neutral")}" onclick="setReaderTheme('neutral')">وردي</button>
+<button data-rd-theme="light" class="${rdThemeActive("light")}" onclick="setReaderTheme('light')">أبيض</button>
+<button data-rd-theme="dark" class="${rdThemeActive("dark")}" onclick="setReaderTheme('dark')">أسود</button>
+<button data-rd-theme="navy" class="${rdThemeActive("navy")}" onclick="setReaderTheme('navy')">كحلي</button>
+<button data-rd-theme="black-lavender" class="${rdThemeActive("black-lavender")}" onclick="setReaderTheme('black-lavender')">بنفسجي</button>
 </div>
 </div>
 <div>
@@ -1621,13 +1673,13 @@ ${ownerChapterBtn}
 </div>
 </div>
 
-<div class="rd-stage" id="rdStage" data-rbg="${readerBg}" style="--rd-bright:${readerBright / 100};">
+<div class="rd-stage" id="rdStage" style="--rd-bright:${readerBright / 100};">
 <div style="text-align:center; margin-bottom:14px;">
 <h2 style="font-size:1.15rem;">${esc(displayTitle(m))} — ${esc(ch.title)}</h2>
 </div>
 <div class="reader-pages ${readerMode}" id="readerPages">
 ${ch.pages.map((src, i) => `
-<img src="${esc(src)}" loading="lazy" class="${readerMode === "horizontal" && i === startPage ? "current-slide" : ""}" />`).join("")}
+<img src="${esc(src)}" loading="${readerMode === "horizontal" ? "eager" : "lazy"}" class="${readerMode === "horizontal" && i === startPage ? "current-slide" : ""}" />`).join("")}
 </div>
 </div>
 
