@@ -172,22 +172,18 @@ color:var(--text); display:grid; place-items:center; text-decoration:none; }
 .text-block { white-space:pre-line; color:var(--muted); }
 
 /* ---------- القارئ ---------- */
-.reader-shell { max-width:820px; margin:0 auto; padding-bottom:70px; }
+.reader-shell { max-width:820px; margin:0 auto; }
 .reader-bar { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:16px;
-display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+display:flex; flex-direction:column; gap:10px; }
+.row-wrap { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 .reader-pages.vertical { width:100%; display:flex; flex-direction:column; line-height:0; }
 .reader-pages.vertical img { width:100%; height:auto; display:block; min-height:120px; background:var(--surface-2); }
-.reader-pages.horizontal { width:100%; text-align:center; }
+.reader-pages.horizontal { width:100%; text-align:center; cursor:pointer; }
 .reader-pages.horizontal img { max-width:100%; max-height:86vh; display:none; margin:0 auto; }
 .reader-pages.horizontal img.current-slide { display:block; }
-.reader-end { margin:18px auto; max-width:360px; padding:10px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); text-align:center; font-size:.85rem; }
-.reader-end p { margin-bottom:0; }
-.reader-end-btns { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
-.reader-float { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px;
-padding:6px; border-radius:999px; background:var(--surface); border:1px solid var(--primary); box-shadow:0 6px 18px rgba(0,0,0,.25); z-index:150; }
-.reader-float button { border:0; border-radius:999px; padding:7px 12px; font-weight:700; font-size:.8rem; cursor:pointer; background:var(--primary); color:var(--bg); }
-.reader-float button:disabled { opacity:.35; cursor:default; }
-.reader-float span { font-size:.8rem; color:var(--text); min-width:58px; text-align:center; direction:ltr; }
+.chapter-box { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:18px 0; }
+.page-bar { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0 8px; }
+.page-bar span { font-size:.85rem; min-width:60px; text-align:center; direction:ltr; }
 
 /* ---------- لوحة المالكة ---------- */
 .admin-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:18px; }
@@ -216,12 +212,17 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 .item-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); border-radius:8px; margin-bottom:8px; cursor:pointer; }
 #commentsList > div { color: var(--text); }
 #commentForm input[type="file"] { color: var(--muted); }
+.hero-track.no-loop { padding:0; justify-content:center; }
+.hero-item { opacity:.5; }
+.hero-item.is-active { opacity:1; }
+.hero-glow { opacity:.5; }
+.theme-title { font-weight:800; color:var(--primary); font-size:.85rem; margin-bottom:8px; }
 </style>
 </head>
 <body oncontextmenu="return false;">
 
 <header class="navbar" id="navbar">
-<div class="brand" id="siteBrand" onclick="goHome()">مكتبة المانهوا</div>
+<div class="brand" id="siteBrand" onclick="goHome()">❤</div>
 
 <div class="nav-actions">
 <button class="icon-btn" onclick="goHome()" title="الرئيسية" aria-label="الرئيسية">
@@ -231,17 +232,15 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 </button>
 
 <div class="theme-wrap">
-<button class="icon-btn" onclick="toggleSettings()" title="ألوان الموقع" aria-label="ألوان الموقع">
+<button class="icon-btn" onclick="toggleSettings()" title="الثيم" aria-label="الثيم">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-<circle cx="12" cy="12" r="9"/>
-<circle cx="8" cy="10" r="1.2" fill="currentColor"/>
-<circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
-<circle cx="16" cy="10" r="1.2" fill="currentColor"/>
-<path d="M12 21c-1.5 0-2-1-2-2s.5-2 2-2h2a2 2 0 0 0 2-2"/>
+<circle cx="12" cy="12" r="3"/>
+<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
 </svg>
 </button>
 <div class="settings-panel" id="settingsPanel" hidden>
-<div class="theme-swatches" title="تغيير المظهر">
+<p class="theme-title">الثيم</p>
+<div class="theme-swatches">
 <span class="swatch" onclick="setTheme('neutral')" style="background:#EAD0D1;border-color:#965454" title="محايد"></span>
 <span class="swatch" onclick="setTheme('light')" style="background:#FFFFFF;border-color:#111827" title="أبيض"></span>
 <span class="swatch" onclick="setTheme('dark')" style="background:#0B0B0E;border-color:#F9FAFB" title="أسود"></span>
@@ -265,7 +264,7 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 </svg>
 </button>
 
-<button class="icon-btn" id="ownerBtn" onclick="openOwnerAccess()" title="لوحة المالكة" aria-label="لوحة المالكة">
+<button class="icon-btn" id="ownerBtn" onclick="openOwnerAccess()" title="لوحة المالك" aria-label="لوحة المالك">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 <rect x="3" y="3" width="7" height="9" rx="1"/>
 <rect x="14" y="3" width="7" height="5" rx="1"/>
@@ -309,7 +308,7 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 
 <div class="modal-backdrop" id="loginModal">
 <div class="modal-box" style="max-width:380px;">
-<h3 class="sub">دخول المالكة</h3>
+<h3 class="sub">دخول المالك</h3>
 <p class="muted" style="margin-bottom:12px; font-size:.85rem;">إعدادات المالك</p>
 <div class="field" style="margin-bottom:14px;">
 <label>البريد الإلكتروني</label>
@@ -365,7 +364,7 @@ const DEFAULT_POLICY = "آخر تحديث: 17 ديسمبر 2026\n\nتعليما�
 
 let DATA = { categories: [], categoryRows: [], manhwas: [] };
 let SETTINGS = {
-siteName: "مكتبة المانهوا", fontAr: "Cairo", fontEn: "Poppins", heroIds: [],
+siteName: "❤", fontAr: "Cairo", fontEn: "Poppins", heroIds: [],
 welcome: null, about: null, policy: null, extraPolicies: []
 };
 let RATINGS = { stats: {}, mine: {} };
@@ -891,7 +890,7 @@ if (error) return alert("فشل الدخول: " + error.message);
 
 if (!(await isOwnerUser(data.user))) {
 await sb.auth.signOut();
-return alert("الحساب لا يملك صلاحية المالكة.");
+return alert("الحساب لا يملك صلاحية المالك.");
 }
 
 $("ownerPassInput").value = "";
@@ -972,8 +971,8 @@ ${ratingBadge(m.id)}
 }
 
 /* ---------- البوستر ----------
-الترتيب داخل الشريط: [نسخة الأخير] + الكروت + [نسخة الأول]
-حتى يظهر كرت على كل جانب من الكرت الوسطي. الحركة باتجاه واحد فقط. */
+3 بوسترات أو أكثر: شريط دائري مع نسخ على الجانبين، والحركة باتجاه واحد.
+أقل من 3: تُعرض الكروت بدون تكرار وبدون حركة تلقائية. */
 const HERO_COUNT = 5;
 const HERO_INTERVAL = 5000;
 
@@ -1013,26 +1012,31 @@ const works = latestWorks();
 if (!works.length) return "";
 heroIndex = 0;
 const n = works.length;
-const items = [
-heroCardHTML(works[n - 1], 0, n - 1),
-...works.map((w, i) => heroCardHTML(w, i + 1, i)),
-heroCardHTML(works[0], n + 1, 0)
-].join("");
-const dots = works.map((_, i) =>
-`<button class="hero-dot ${i === 0 ? "active" : ""}" data-dot="${i}" aria-label="العمل ${i + 1}"></button>`
-).join("");
+const loop = n >= 3;
+const items = loop
+? [heroCardHTML(works[n - 1], 0, n - 1), ...works.map((w, i) => heroCardHTML(w, i + 1, i)), heroCardHTML(works[0], n + 1, 0)].join("")
+: works.map((w, i) => heroCardHTML(w, i + 1, i)).join("");
+const dots = loop
+? works.map((_, i) => `<button class="hero-dot ${i === 0 ? "active" : ""}" data-dot="${i}" aria-label="العمل ${i + 1}"></button>`).join("")
+: "";
 return `
 <section class="hero">
 <div class="hero-stage" id="heroStage">
-<div class="hero-track" id="heroTrack">${items}</div>
+<div class="hero-track${loop ? "" : " no-loop"}" id="heroTrack" data-loop="${loop ? 1 : 0}">${items}</div>
 </div>
 <div class="hero-dots" id="heroDots">${dots}</div>
 </section>`;
 }
 
+function heroLoop() {
+const t = $("heroTrack");
+return !!t && t.dataset.loop === "1";
+}
+
 function heroCount() {
-const track = $("heroTrack");
-return track ? Math.max(0, track.children.length - 2) : 0;
+const t = $("heroTrack");
+if (!t) return 0;
+return heroLoop() ? t.children.length - 2 : t.children.length;
 }
 
 /* المسافة بين كرت وآخر: عرض الكرت + الفراغ */
@@ -1047,6 +1051,7 @@ return track.children[0].offsetWidth + gap;
 function moveHero(animate) {
 const track = $("heroTrack");
 if (!track) return;
+if (!heroLoop()) { track.style.transform = "none"; return; }
 if (!animate) track.style.transition = "none";
 track.style.transform = `translate3d(${-(heroIndex + 1) * heroStep()}px, 0, 0)`;
 if (!animate) {
@@ -1064,6 +1069,7 @@ d.classList.toggle("active", n > 0 && i === k % n));
 }
 
 function showHero(i) {
+if (!heroLoop()) return;
 const n = heroCount();
 if (n < 1) return;
 if (i >= n) {
@@ -1086,7 +1092,6 @@ track.removeEventListener("transitionend", onEnd);
 finish();
 };
 track.addEventListener("transitionend", onEnd);
-/* احتياط إذا لم يصل حدث الانتهاء (مثلاً الشريط مخفي) */
 setTimeout(() => { track.removeEventListener("transitionend", onEnd); finish(); }, 900);
 return;
 }
@@ -1098,7 +1103,7 @@ moveHero(true);
 
 function startHero() {
 stopHero();
-if (heroCount() < 2) return;
+if (!heroLoop() || heroCount() < 2) return;
 heroTimer = setInterval(() => {
 if (!heroPaused && !heroAnimating) showHero(heroIndex + 1);
 }, HERO_INTERVAL);
@@ -1119,7 +1124,7 @@ return;
 const item = e.target.closest(".hero-item");
 const track = $("heroTrack");
 if (!item || !track || !track.contains(item)) return;
-if (item.classList.contains("is-active")) {
+if (!heroLoop() || item.classList.contains("is-active")) {
 openManhwa(item.dataset.id);
 return;
 }
@@ -1202,7 +1207,7 @@ if (dx < -40) { showHero(heroIndex + 1); startHero(); }
 renderTop();
 renderResults();
 renderLatest();
-requestAnimationFrame(() => { moveHero(false); startHero(); });
+requestAnimationFrame(() => { setHeroActive(heroIndex); moveHero(false); startHero(); });
 }
 
 function renderResults() {
@@ -1346,7 +1351,6 @@ return `${manhwaId}:${idx}`;
 /* ---------- القارئ ---------- */
 function cleanupReader() {
 if (readerObserver) { readerObserver.disconnect(); readerObserver = null; }
-if (endObserver) { endObserver.disconnect(); endObserver = null; }
 }
 
 function readerImgs() {
@@ -1357,21 +1361,22 @@ function readerCurrent() {
 return readerMode === "horizontal" ? slideIndex : readerPage;
 }
 
-/* يحدّث العداد وأزرار السابقة والتالية، ونهاية الفصل في الوضع الأفقي */
+/* يحدّث العداد وحالة أزرار الصفحة (الوضع الأفقي فقط) */
 function updateReaderUI() {
 const imgs = readerImgs();
 const total = imgs.length;
 const cur = readerCurrent();
+if (readerMode === "horizontal") {
 imgs.forEach((img, i) => img.classList.toggle("current-slide", i === slideIndex));
+}
 const c = $("pageCounter");
 if (c) c.textContent = `${cur + 1} / ${total}`;
 const prev = $("pagePrev"), next = $("pageNext");
 if (prev) prev.disabled = cur <= 0;
 if (next) next.disabled = cur >= total - 1;
-if (readerMode === "horizontal" && $("readerEnd")) $("readerEnd").hidden = slideIndex !== total - 1;
 }
 
-/* ينتقل لصفحة معينة في الوضعين، وينتظر تحميل الصور اللي قبلها عشان يكون الموضع دقيق */
+/* ينتقل لصفحة معينة. في الوضع العمودي ينتظر الصور اللي قبلها عشان يكون الموضع دقيق */
 function jumpToPage(p) {
 const imgs = readerImgs();
 if (!imgs.length) return Promise.resolve();
@@ -1385,8 +1390,7 @@ savePage(p);
 return Promise.resolve();
 }
 
-const above = imgs.slice(0, p + 1);
-const waits = above.map(im => {
+const waits = imgs.slice(0, p + 1).map(im => {
 im.loading = "eager";
 if (im.complete) return Promise.resolve();
 return new Promise(r => {
@@ -1395,19 +1399,25 @@ im.addEventListener("error", r, { once: true });
 });
 });
 const timeout = new Promise(r => setTimeout(r, 6000));
-
 return Promise.race([Promise.all(waits), timeout]).then(() => {
 imgs[p].scrollIntoView({ behavior: "auto", block: "start" });
 readerPage = p;
-slideIndex = p;
 updateReaderUI();
 savePage(p);
 });
 }
 
 function changePage(delta) {
-readerTrack = true;
 jumpToPage(readerCurrent() + delta);
+}
+
+/* زر الفصل السابق والتالي: دائماً ظاهرين، والمعطّل يكون باهت */
+function chapterNavHTML(m, idx) {
+const prevAttr = idx > 0 ? `onclick="openChapter('${m.id}', ${idx - 1})"` : "disabled";
+const nextAttr = idx < m.chapters.length - 1 ? `onclick="openChapter('${m.id}', ${idx + 1})"` : "disabled";
+return `
+<button class="btn secondary" ${prevAttr}>الفصل السابق</button>
+<button class="btn" ${nextAttr}>الفصل التالي</button>`;
 }
 
 function renderReader() {
@@ -1420,27 +1430,21 @@ const key = chapterKey(m.id, idx);
 const total = ch.pages.length;
 const startPage = Math.max(0, Math.min(currentView.startPage || 0, total - 1));
 
-const navBtns = `
-${idx > 0 ? `<button class="btn secondary" onclick="openChapter('${m.id}', ${idx - 1})">الفصل السابق</button>` : ""}
-${idx < m.chapters.length - 1 ? `<button class="btn" onclick="openChapter('${m.id}', ${idx + 1})">الفصل التالي</button>` : ""}`;
-
 const ownerChapterBtn = isOwner
 ? `<button class="btn secondary" onclick="openAdminFor('${m.id}', 'append')">✎ تعديل صفحات الفصل</button>`
 : "";
 
-/* عند الرجوع لفصل محفوظ نحمّل الصور عادي، والصفحات تُحمَّل تلقائياً عند الانتقال */
 $("app").innerHTML = `
 <div class="reader-shell">
 <div class="reader-bar">
-<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<div class="row-wrap">
+<button class="btn secondary" onclick="goHome()">الرئيسية</button>
 <button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة العمل</button>
-<button class="btn" onclick="toggleMode()">
-${readerMode === "vertical" ? "التبديل إلى: قراءة أفقية" : "التبديل إلى: تمرير عمودي"}
-</button>
+<button class="btn" onclick="toggleMode()">${readerMode === "vertical" ? "التبديل إلى: قراءة أفقية" : "التبديل إلى: تمرير عمودي"}</button>
 <button class="btn secondary" onclick="jumpToPage(0)">من البداية</button>
 ${ownerChapterBtn}
 </div>
-<div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
+<div class="row-wrap">${chapterNavHTML(m, idx)}</div>
 </div>
 <div style="text-align:center; margin-bottom:14px;">
 <h2 style="font-size:1.15rem;">${esc(displayTitle(m))} — ${esc(ch.title)}</h2>
@@ -1449,13 +1453,10 @@ ${ownerChapterBtn}
 ${ch.pages.map((src, i) => `
 <img src="${esc(src)}" loading="lazy" class="${readerMode === "horizontal" && i === startPage ? "current-slide" : ""}" />`).join("")}
 </div>
-<div id="readerEndSentinel" style="height:1px;"></div>
-<div class="reader-end" id="readerEnd" hidden>
-<p>نهاية الفصل</p>
-<div class="reader-end-btns">${navBtns}</div>
-</div>
 
-<div class="chapters-panel" style="margin-top:24px;">
+<div class="chapter-box">${chapterNavHTML(m, idx)}</div>
+
+<div class="chapters-panel" style="margin-top:12px;">
 <h3 class="sub">التعليقات</h3>
 <div id="commentAuth"></div>
 <div id="commentForm" style="margin-top:12px; display:none;">
@@ -1469,50 +1470,43 @@ style="width:100%; background:var(--surface-2); color:var(--text); border:1px so
 <div id="commentsList" style="margin-top:16px;"></div>
 </div>
 
-<div class="reader-bar" style="margin-top:20px;">
-<button class="btn secondary" onclick="goHome()">الرجوع إلى الصفحة الرئيسية</button>
-<div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
-</div>
-</div>
-
-<div class="reader-float">
-<button id="pagePrev" onclick="changePage(-1)">السابقة</button>
+${readerMode === "horizontal" ? `
+<div class="page-bar">
+<button class="btn" id="pagePrev" onclick="changePage(-1)">الصفحة السابقة</button>
 <span id="pageCounter"></span>
-<button id="pageNext" onclick="changePage(1)">التالية</button>
+<button class="btn" id="pageNext" onclick="changePage(1)">الصفحة التالية</button>
+</div>` : ""}
 </div>`;
 
 readerPage = startPage;
 slideIndex = startPage;
 setupComments(key);
-setupReaderTracking();
 
-if (readerMode === "horizontal") {
-updateReaderUI();
-} else if (startPage > 0) {
-/* نرجع للصفحة المحفوظة، ونحفظ الحركة بعد ما تنتهي */
-readerTrack = false;
-jumpToPage(startPage).then(() => { readerTrack = true; });
-} else {
-readerTrack = true;
-updateReaderUI();
-}
-}
-
-function setupReaderTracking() {
-const imgs = readerImgs();
 if (readerMode === "vertical") {
+const imgs = readerImgs();
 readerObserver = new IntersectionObserver(entries => {
 entries.forEach(en => {
 if (en.isIntersecting && readerTrack) savePage(imgs.indexOf(en.target));
 });
 }, { rootMargin: "-45% 0px -45% 0px" });
 imgs.forEach(img => readerObserver.observe(img));
+} else {
+/* الوضع الأفقي: الضغط على يسار الصفحة يعني التالية، ويمين الصفحة يعني السابقة */
+const rp = $("readerPages");
+rp.addEventListener("click", e => {
+const r = rp.getBoundingClientRect();
+changePage(e.clientX - r.left < r.width / 2 ? 1 : -1);
+});
 }
 
-endObserver = new IntersectionObserver(entries => {
-if (readerMode === "vertical" && $("readerEnd")) $("readerEnd").hidden = !entries[0].isIntersecting;
-});
-endObserver.observe($("readerEndSentinel"));
+updateReaderUI();
+if (readerMode === "vertical" && startPage > 0) {
+/* نرجع للصفحة المحفوظة، ونبدأ الحفظ بعد ما تنتهي الحركة */
+readerTrack = false;
+jumpToPage(startPage).then(() => { readerTrack = true; });
+} else {
+readerTrack = true;
+}
 }
 
 function savePage(p) {
@@ -1726,10 +1720,10 @@ const passBody = `
 
 $("app").innerHTML = `
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
-<h2 class="section-title" style="margin:0;">لوحة تحكم المالكة</h2>
+<h2 class="section-title" style="margin:0;">لوحة تحكم المالك</h2>
 <div style="display:flex; gap:8px; flex-wrap:wrap;">
 <button class="btn secondary" onclick="goHome()">الرجوع للموقع</button>
-<button class="btn danger" onclick="logoutOwner()">الخروج من وضع المالكة</button>
+<button class="btn danger" onclick="logoutOwner()">الخروج من وضع المالك</button>
 </div>
 </div>
 
@@ -1743,7 +1737,7 @@ ${editing ? sec("edit", "7. تعديل عمل موجود", editBody) : ""}
 ${DATA.manhwas.length ? sec("chapter", "8. إضافة فصل جديد", chapterBody) : ""}
 ${DATA.manhwas.length ? sec("append", "9. إضافة صفحات لفصل منشور", appendBody) : ""}
 ${sec("manage", "10. إدارة الأعمال والفصول", manageBody)}
-${sec("pass", "11. تغيير كلمة مرور المالكة", passBody)}`;
+${sec("pass", "11. تغيير كلمة مرور المالك", passBody)}`;
 
 renderHeroPicker();
 fillAppendChapters();
