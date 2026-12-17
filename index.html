@@ -217,6 +217,33 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 .hero-item.is-active { opacity:1; }
 .hero-glow { opacity:.5; }
 .theme-title { font-weight:800; color:var(--primary); font-size:.85rem; margin-bottom:8px; }
+  /* ---------- تصغير التصنيفات ---------- */
+details[data-key="cats"] .list-row {
+  padding:6px 10px;
+  margin-top:6px;
+  font-size:.8rem;
+  gap:6px;
+}
+details[data-key="cats"] .list-row .btn {
+  padding:3px 9px;
+  font-size:.7rem;
+  border-radius:6px;
+}
+details[data-key="cats"] .list-row .muted { font-size:.7rem; }
+
+/* ---------- تصغير خانات التصنيفات في الإضافة والتعديل ---------- */
+.check-grid { gap:5px; }
+.check {
+  padding:3px 8px;
+  font-size:.72rem;
+  border-radius:999px;
+  gap:4px;
+}
+.check input[type="checkbox"] {
+  width:12px;
+  height:12px;
+  margin:0;
+}
 </style>
 </head>
 <body oncontextmenu="return false;">
