@@ -185,6 +185,39 @@ display:flex; flex-direction:column; gap:10px; }
 .page-bar { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0 8px; }
 .page-bar span { font-size:.85rem; min-width:60px; text-align:center; direction:ltr; }
 
+/* ---------- شريط القارئ الجديد (أيقونات صغيرة + إعدادات قابلة للطي) ---------- */
+.rd-bar { position:sticky; top:0; z-index:30; background:var(--surface); border:1px solid var(--border); border-radius:12px;
+padding:6px 8px; margin-bottom:12px; }
+.rd-row { display:flex; gap:6px; align-items:center; justify-content:center; }
+.rd-ico { width:30px; height:30px; flex-shrink:0; display:grid; place-items:center; padding:0; border-radius:50%;
+border:1px solid var(--border); background:var(--surface-2); color:var(--text); cursor:pointer; }
+.rd-ico svg { width:14px; height:14px; }
+.rd-ico:disabled { opacity:.35; cursor:not-allowed; }
+.rd-chap { flex:0 1 220px; min-width:0; height:30px; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 10px;
+border-radius:999px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:.75rem; font-weight:700; cursor:pointer; }
+.rd-chap span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rd-chap svg, .rd-set svg { width:10px; height:10px; flex-shrink:0; transition:transform .2s; }
+.rd-chap.open svg, .rd-set.open svg { transform:rotate(180deg); }
+.rd-list { display:flex; flex-direction:column; gap:2px; max-height:240px; overflow-y:auto; margin-top:6px; padding-top:6px; border-top:1px solid var(--border); }
+.rd-list button { text-align:start; background:none; border:0; padding:7px 8px; border-radius:6px; color:var(--text); font-size:.8rem; cursor:pointer; }
+.rd-list button.cur { background:var(--primary); color:var(--bg); font-weight:700; }
+.rd-set { width:100%; height:24px; margin-top:4px; display:flex; align-items:center; justify-content:center; gap:6px;
+background:none; border:0; color:var(--muted); font-size:.72rem; font-weight:700; cursor:pointer; }
+.rd-panel { display:flex; flex-direction:column; gap:10px; padding-top:10px; margin-top:4px; border-top:1px solid var(--border); }
+.rd-label { font-size:.72rem; color:var(--muted); }
+.rd-seg { display:flex; gap:6px; margin-top:6px; }
+.rd-seg button { flex:1; padding:7px 4px; font-size:.75rem; border-radius:8px; border:1px solid var(--border);
+background:var(--surface-2); color:var(--text); cursor:pointer; }
+.rd-seg button.active { background:#DC2626; color:#fff; border-color:#DC2626; }
+.rd-slider { width:100%; accent-color:#DC2626; margin-top:6px; }
+.rd-stage { --rd-bg:#000; --rd-bright:1; background:var(--rd-bg); filter:brightness(var(--rd-bright)); border-radius:10px; padding:8px 0; }
+.rd-stage[data-rbg="white"] { --rd-bg:#FFFFFF; }
+.rd-stage[data-rbg="cream"] { --rd-bg:#F1EAD8; }
+.rd-stage[data-rbg="dark"] { --rd-bg:#1A1A1A; }
+.rd-stage[data-rbg="black"] { --rd-bg:#000000; }
+.rd-stage h2 { color:#EEE; }
+.rd-stage[data-rbg="white"] h2, .rd-stage[data-rbg="cream"] h2 { color:#111; }
+
 /* ---------- لوحة المالكة ---------- */
 .admin-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:18px; }
 .sec-sum { cursor:pointer; font-weight:800; color:var(--primary); font-size:1.02rem; list-style:none; padding:2px 0; }
@@ -217,32 +250,32 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 .hero-item.is-active { opacity:1; }
 .hero-glow { opacity:.5; }
 .theme-title { font-weight:800; color:var(--primary); font-size:.85rem; margin-bottom:8px; }
-  /* ---------- تصغير التصنيفات ---------- */
+/* ---------- تصغير التصنيفات ---------- */
 details[data-key="cats"] .list-row {
-  padding:6px 10px;
-  margin-top:6px;
-  font-size:.8rem;
-  gap:6px;
+padding:6px 10px;
+margin-top:6px;
+font-size:.8rem;
+gap:6px;
 }
 details[data-key="cats"] .list-row .btn {
-  padding:3px 9px;
-  font-size:.7rem;
-  border-radius:6px;
+padding:3px 9px;
+font-size:.7rem;
+border-radius:6px;
 }
 details[data-key="cats"] .list-row .muted { font-size:.7rem; }
 
 /* ---------- تصغير خانات التصنيفات في الإضافة والتعديل ---------- */
 .check-grid { gap:5px; }
 .check {
-  padding:3px 8px;
-  font-size:.72rem;
-  border-radius:999px;
-  gap:4px;
+padding:3px 8px;
+font-size:.72rem;
+border-radius:999px;
+gap:4px;
 }
 .check input[type="checkbox"] {
-  width:12px;
-  height:12px;
-  margin:0;
+width:12px;
+height:12px;
+margin:0;
 }
 </style>
 </head>
@@ -381,7 +414,8 @@ const KEYS = {
 theme: "manhwa_empire_theme",
 user: "manhwa_empire_user",
 history: "manhwa_empire_history",
-follows: "manhwa_empire_follows"
+follows: "manhwa_empire_follows",
+reader: "manhwa_empire_reader"
 };
 
 /* نصوص افتراضية تُستخدم إذا لم يكتب المالك نصاً بعد. إذا مسح المالك النص يختفي القسم */
@@ -414,6 +448,13 @@ let heroPaused = false;
 let heroAnimating = false;
 let heroDraft = [];
 let ownerOpen = {};
+
+/* إعدادات القارئ: خلفية الفصل والسطوع (تُحفظ في المتصفح) */
+const savedReader = readJSON(KEYS.reader, {});
+let readerBg = savedReader.bg || "black";
+let readerBright = savedReader.bright || 100;
+let rdChaptersOpen = false;
+let rdSettingsOpen = false;
 
 /* ---------- Helpers ---------- */
 /* الاسم الإنجليزي إلزامي، والعربي اختياري: يظهر العربي إن وُجد وإلا الإنجليزي */
@@ -854,6 +895,7 @@ const keepPage = prev && prev.chapterIndex === idx ? (prev.page || 0) : 0;
 h[m.id] = { chapterIndex: idx, chapterTitle: m.chapters[idx].title, page: keepPage, updatedAt: Date.now() };
 writeJSON(KEYS.history, h);
 
+rdChaptersOpen = false;
 currentView = { page: "reader", manhwaId, chapterIndex: idx, startPage: keepPage };
 window.scrollTo({ top: 0, behavior: "auto" });
 render();
@@ -1438,13 +1480,68 @@ function changePage(delta) {
 jumpToPage(readerCurrent() + delta);
 }
 
-/* زر الفصل السابق والتالي: دائماً ظاهرين، والمعطّل يكون باهت */
+/* زر الفصل السابق والتالي أسفل الصفحة: دائماً ظاهرين، والمعطّل يكون باهت */
 function chapterNavHTML(m, idx) {
 const prevAttr = idx > 0 ? `onclick="openChapter('${m.id}', ${idx - 1})"` : "disabled";
 const nextAttr = idx < m.chapters.length - 1 ? `onclick="openChapter('${m.id}', ${idx + 1})"` : "disabled";
 return `
 <button class="btn secondary" ${prevAttr}>الفصل السابق</button>
 <button class="btn" ${nextAttr}>الفصل التالي</button>`;
+}
+
+/* ---------- إعدادات القارئ: خلفية الفصل والسطوع ووضع القراءة ---------- */
+function saveReaderPrefs() {
+writeJSON(KEYS.reader, { bg: readerBg, bright: readerBright });
+}
+
+/* يطبّق الخلفية والسطوع على الفصل مباشرة بدون إعادة رسم (حتى لا يتحرك الموضع) */
+function applyReaderLook() {
+const st = $("rdStage");
+if (st) {
+st.dataset.rbg = readerBg;
+st.style.setProperty("--rd-bright", readerBright / 100);
+}
+document.querySelectorAll("[data-rd-bg]").forEach(b =>
+b.classList.toggle("active", b.dataset.rdBg === readerBg));
+const v = $("rdBrightVal");
+if (v) v.textContent = readerBright + "%";
+}
+
+function setReaderBg(bg) {
+readerBg = bg;
+saveReaderPrefs();
+applyReaderLook();
+}
+
+function setReaderBright(v) {
+readerBright = Number(v);
+saveReaderPrefs();
+applyReaderLook();
+}
+
+function toggleReaderChapters() {
+rdChaptersOpen = !rdChaptersOpen;
+const el = $("rdChapters");
+const btn = $("rdChapBtn");
+if (el) el.hidden = !rdChaptersOpen;
+if (btn) btn.classList.toggle("open", rdChaptersOpen);
+}
+
+function toggleReaderSettings() {
+rdSettingsOpen = !rdSettingsOpen;
+const el = $("rdSettings");
+const btn = $("rdSettingsBtn");
+if (el) el.hidden = !rdSettingsOpen;
+if (btn) btn.classList.toggle("open", rdSettingsOpen);
+}
+
+/* تغيير وضع القراءة: شريط طويل (عمودي) أو صفحة واحدة (أفقي) */
+function setReaderMode(mode) {
+if (readerMode === mode) return;
+currentView.startPage = readerCurrent();
+readerMode = mode;
+rdSettingsOpen = true;
+render();
 }
 
 function renderReader() {
@@ -1458,27 +1555,80 @@ const total = ch.pages.length;
 const startPage = Math.max(0, Math.min(currentView.startPage || 0, total - 1));
 
 const ownerChapterBtn = isOwner
-? `<button class="btn secondary" onclick="openAdminFor('${m.id}', 'append')">✎ تعديل صفحات الفصل</button>`
+? `<button class="btn secondary" style="width:100%; margin-top:6px;" onclick="openAdminFor('${m.id}', 'append')">✎ تعديل صفحات الفصل</button>`
 : "";
+
+const prevAttr = idx > 0 ? `onclick="openChapter('${m.id}', ${idx - 1})"` : "disabled";
+const nextAttr = idx < m.chapters.length - 1 ? `onclick="openChapter('${m.id}', ${idx + 1})"` : "disabled";
+
+/* قائمة الفصول: من الأحدث للأول، والفصل الحالي مظلل */
+const chapterListHTML = m.chapters.map((c, i) => ({ c, i })).reverse().map(({ c, i }) =>
+`<button class="${i === idx ? "cur" : ""}" onclick="openChapter('${m.id}', ${i})">${esc(c.title)}</button>`).join("");
 
 $("app").innerHTML = `
 <div class="reader-shell">
-<div class="reader-bar">
-<div class="row-wrap">
-<button class="btn secondary" onclick="goHome()">الرئيسية</button>
-<button class="btn secondary" onclick="openManhwa('${m.id}')">صفحة العمل</button>
-<button class="btn" onclick="toggleMode()">${readerMode === "vertical" ? "التبديل إلى: قراءة أفقية" : "التبديل إلى: تمرير عمودي"}</button>
-<button class="btn secondary" onclick="jumpToPage(0)">من البداية</button>
+
+<div class="rd-bar">
+<div class="rd-row">
+<button class="rd-ico" ${prevAttr} title="الفصل السابق" aria-label="الفصل السابق">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+</button>
+<button class="rd-ico" onclick="goHome()" title="الرئيسية" aria-label="الرئيسية">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+</button>
+<button class="rd-chap ${rdChaptersOpen ? "open" : ""}" id="rdChapBtn" onclick="toggleReaderChapters()">
+<span>${esc(ch.title)}</span>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+<button class="rd-ico" ${nextAttr} title="الفصل التالي" aria-label="الفصل التالي">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 6-6 6 6 6"/></svg>
+</button>
+</div>
+
+<div class="rd-list" id="rdChapters" ${rdChaptersOpen ? "" : "hidden"}>${chapterListHTML}</div>
+
+<button class="rd-set ${rdSettingsOpen ? "open" : ""}" id="rdSettingsBtn" onclick="toggleReaderSettings()">
+<span>الإعدادات</span>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+
+<div class="rd-panel" id="rdSettings" ${rdSettingsOpen ? "" : "hidden"}>
+<div>
+<div class="rd-label">خلفية الفصل</div>
+<div class="rd-seg">
+<button data-rd-bg="white" class="${readerBg === "white" ? "active" : ""}" onclick="setReaderBg('white')">فاتح</button>
+<button data-rd-bg="cream" class="${readerBg === "cream" ? "active" : ""}" onclick="setReaderBg('cream')">ورقي</button>
+<button data-rd-bg="dark" class="${readerBg === "dark" ? "active" : ""}" onclick="setReaderBg('dark')">داكن</button>
+<button data-rd-bg="black" class="${readerBg === "black" ? "active" : ""}" onclick="setReaderBg('black')">أسود</button>
+</div>
+</div>
+<div>
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<span class="rd-label">السطوع</span>
+<span class="rd-label" id="rdBrightVal">${readerBright}%</span>
+</div>
+<input type="range" class="rd-slider" id="rdBright" min="40" max="100" value="${readerBright}" oninput="setReaderBright(this.value)" />
+</div>
+<div>
+<div class="rd-label">وضع القراءة</div>
+<div class="rd-seg">
+<button data-rd-mode="vertical" class="${readerMode === "vertical" ? "active" : ""}" onclick="setReaderMode('vertical')">شريط طويل</button>
+<button data-rd-mode="horizontal" class="${readerMode === "horizontal" ? "active" : ""}" onclick="setReaderMode('horizontal')">صفحة واحدة</button>
+</div>
+</div>
+<button class="btn secondary" style="width:100%;" onclick="jumpToPage(0)">من البداية</button>
 ${ownerChapterBtn}
 </div>
-<div class="row-wrap">${chapterNavHTML(m, idx)}</div>
 </div>
+
+<div class="rd-stage" id="rdStage" data-rbg="${readerBg}" style="--rd-bright:${readerBright / 100};">
 <div style="text-align:center; margin-bottom:14px;">
 <h2 style="font-size:1.15rem;">${esc(displayTitle(m))} — ${esc(ch.title)}</h2>
 </div>
 <div class="reader-pages ${readerMode}" id="readerPages">
 ${ch.pages.map((src, i) => `
 <img src="${esc(src)}" loading="lazy" class="${readerMode === "horizontal" && i === startPage ? "current-slide" : ""}" />`).join("")}
+</div>
 </div>
 
 <div class="chapter-box">${chapterNavHTML(m, idx)}</div>
@@ -1554,10 +1704,9 @@ writeJSON(KEYS.history, h);
 updateReaderUI();
 }
 
+/* الدالة القديمة للتبديل بين الوضعين، محفوظة للتوافق مع أي استدعاء سابق */
 function toggleMode() {
-currentView.startPage = readerCurrent();
-readerMode = readerMode === "vertical" ? "horizontal" : "vertical";
-render();
+setReaderMode(readerMode === "vertical" ? "horizontal" : "vertical");
 }
 
 /* ---------- لوحة المالكة ---------- */
