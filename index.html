@@ -46,11 +46,11 @@ background:transparent; color:inherit; cursor:pointer; }
 .icon-btn svg { width:18px; height:18px; }
 .icon-btn .dot { position:absolute; top:-2px; inset-inline-end:-4px; margin:0; min-width:14px; padding:0 4px;
 font-size:.6rem; line-height:14px; }
-.settings-panel { position:absolute; top:100%; inset-inline-start:12px; margin-top:6px; padding:10px; border-radius:12px;
+.theme-wrap { position:relative; }
+.settings-panel { position:absolute; top:100%; inset-inline-start:0; margin-top:8px; padding:10px; border-radius:12px;
 background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,.2); z-index:101; }
-.settings-panel[hidden] { display:none; }
-.theme-swatches { display:flex; align-items:center; gap:6px; background:var(--surface-2); padding:5px 10px; border-radius:999px; border:1px solid var(--border); }
-.swatch { width:18px; height:18px; border-radius:50%; border:2px solid var(--text); cursor:pointer; }
+.theme-swatches { display:flex; align-items:center; gap:6px; }
+.swatch { width:20px; height:20px; border-radius:50%; border:2px solid var(--text); cursor:pointer; }
 
 .btn { background:var(--primary); color:var(--bg); border:none; padding:7px 14px; border-radius:8px; font-weight:700; font-size:.85rem; cursor:pointer; position:relative; }
 .btn:hover { opacity:.9; }
@@ -66,15 +66,24 @@ background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px
 h3.sub { color:var(--primary); margin-bottom:10px; }
 .owner-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
 
-/* ---------- البوستر: كروت بنفس تصميم بطاقات الصفحة، تنزلق باتجاه واحد ---------- */
-.hero { margin-bottom:22px; }
-.hero-stage { position:relative; overflow:hidden; border-radius:16px; --iw:170px; }
-@media (min-width:640px) { .hero-stage { --iw:200px; } }
-.hero-track { display:flex; gap:16px; direction:ltr; padding:6px calc(50% - var(--iw) / 2);
+/* ---------- البوستر: بدون خلفية للقسم، ولكل كرت صورته الشفافة خلفه ---------- */
+.hero { margin-bottom:26px; }
+.hero-stage { position:relative; overflow:hidden; padding:18px 0; --iw:190px; background:transparent; }
+@media (min-width:640px) { .hero-stage { --iw:300px; } }
+.hero-track { display:flex; align-items:center; gap:16px; padding:0 calc(50% - var(--iw) / 2);
 transition:transform .6s cubic-bezier(.4,0,.2,1); will-change:transform; }
-.hero-item { flex:0 0 var(--iw); direction:rtl; opacity:.5; transition:opacity .6s ease; cursor:pointer; }
-.hero-item.is-active { opacity:1; }
-.hero-dots { display:flex; justify-content:center; gap:8px; margin-top:12px; }
+.hero-item { position:relative; flex:0 0 var(--iw); direction:rtl; transform:scale(.82); opacity:.55;
+transition:transform .6s cubic-bezier(.4,0,.2,1), opacity .6s ease; cursor:pointer; }
+.hero-item.is-active { transform:scale(1); opacity:1; cursor:default; }
+.hero-glow { position:absolute; inset:-18px; border-radius:28px; background-size:cover; background-position:center;
+opacity:.45; pointer-events:none;
+-webkit-mask-image:radial-gradient(ellipse at center, #000 35%, transparent 72%);
+mask-image:radial-gradient(ellipse at center, #000 35%, transparent 72%); }
+.hero-card { position:relative; border-radius:14px; overflow:hidden; background:var(--surface); border:1px solid var(--border); }
+.hero-card img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:var(--surface-2); }
+.hero-card .rating-badge { position:absolute; top:6px; inset-inline-start:6px; }
+.hero-card .manhwa-card-body { padding:8px 10px; }
+.hero-dots { display:flex; justify-content:center; gap:8px; margin-top:6px; }
 .hero-dot { width:8px; height:8px; border-radius:999px; border:0; padding:0; background:var(--muted); opacity:.5; cursor:pointer; transition:width .3s, opacity .3s; }
 .hero-dot.active { width:22px; opacity:1; background:var(--primary); }
 
@@ -146,45 +155,39 @@ border:1px solid var(--border); background:var(--surface-2); color:var(--text); 
 .chapter-item:last-child { border-bottom:none; }
 .chapter-item:hover { background:var(--surface); }
 
-/* ---------- لوحة الترحيب (تظهر في آخر الصفحة فقط) ---------- */
-.welcome-wrap { max-width:1160px; margin:40px auto 0; padding:0 16px 40px; }
-.welcome-panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:26px 30px;
-text-align:center; color:var(--muted); line-height:2; font-size:.98rem; }
-.welcome-en { font-style:italic; color:var(--text); font-size:1rem; direction:ltr; }
-.welcome-divider { margin:12px 0; opacity:.7; }
-.welcome-head { color:var(--primary); font-weight:800; font-size:1rem; margin-bottom:4px; }
-.text-block { white-space:pre-line; }
-.policy-links { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:16px; flex-wrap:wrap; }
-.policy-link { background:none; border:0; color:var(--primary); font-weight:700; font-size:.9rem; cursor:pointer; text-decoration:underline; }
-.social-row { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:16px; }
-.ig-circle { width:40px; height:40px; border-radius:50%; border:1px solid var(--border); background:var(--surface-2);
+/* ---------- تذييل الصفحة الرئيسية: صغير وثابت في آخر الصفحة ---------- */
+.site-foot { margin-top:40px; padding-top:14px; border-top:1px solid var(--border); text-align:center; color:var(--muted); font-size:.7rem; line-height:1.7; }
+.foot-en { font-style:italic; color:var(--text); font-size:.72rem; direction:ltr; margin-bottom:6px; }
+.foot-about { white-space:pre-line; margin-bottom:8px; }
+.foot-links { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; }
+.foot-link { background:none; border:0; color:var(--primary); font-weight:700; font-size:.7rem; cursor:pointer; text-decoration:underline; padding:0; }
+.foot-social { display:flex; gap:8px; justify-content:center; }
+.foot-ig { width:28px; height:28px; border-radius:50%; border:1px solid var(--border); background:var(--surface-2);
 color:var(--text); display:grid; place-items:center; text-decoration:none; }
-.ig-circle svg { width:18px; height:18px; }
+.foot-ig svg { width:13px; height:13px; }
 
 /* ---------- نافذة السياسات ---------- */
 .policy-box { max-width:560px; max-height:86vh; text-align:right; line-height:1.9; font-size:.92rem; color:var(--text); }
 .policy-box h3 { color:var(--primary); margin-bottom:10px; font-size:1.2rem; }
-.policy-box .text-block { color:var(--muted); }
+.text-block { white-space:pre-line; color:var(--muted); }
 
 /* ---------- القارئ ---------- */
-.reader-shell { max-width:820px; margin:0 auto; }
+.reader-shell { max-width:820px; margin:0 auto; padding-bottom:70px; }
 .reader-bar { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:16px;
 display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
 .reader-pages.vertical { width:100%; display:flex; flex-direction:column; line-height:0; }
-.reader-pages.vertical img { width:100%; height:auto; display:block; }
+.reader-pages.vertical img { width:100%; height:auto; display:block; min-height:120px; background:var(--surface-2); }
 .reader-pages.horizontal { width:100%; text-align:center; }
 .reader-pages.horizontal img { max-width:100%; max-height:86vh; display:none; margin:0 auto; }
 .reader-pages.horizontal img.current-slide { display:block; }
-.slide-nav { display:none; justify-content:center; align-items:center; gap:18px; margin:14px 0; }
-.reader-pages.horizontal + #readerEndSentinel + .slide-nav { display:flex; }
 .reader-end { margin:18px auto; max-width:360px; padding:10px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); text-align:center; font-size:.85rem; }
 .reader-end p { margin-bottom:0; }
 .reader-end-btns { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
-.resume-pill { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); display:flex; gap:6px; padding:5px; border-radius:999px;
-background:var(--surface); border:1px solid var(--primary); box-shadow:0 8px 24px rgba(0,0,0,.3); z-index:150; }
-.resume-pill button { border:0; border-radius:999px; padding:8px 14px; font-weight:700; font-size:.8rem; cursor:pointer; white-space:nowrap; }
-.resume-pill .go { background:var(--primary); color:var(--bg); }
-.resume-pill .restart { background:var(--surface-2); color:var(--text); }
+.reader-float { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px;
+padding:6px; border-radius:999px; background:var(--surface); border:1px solid var(--primary); box-shadow:0 6px 18px rgba(0,0,0,.25); z-index:150; }
+.reader-float button { border:0; border-radius:999px; padding:7px 12px; font-weight:700; font-size:.8rem; cursor:pointer; background:var(--primary); color:var(--bg); }
+.reader-float button:disabled { opacity:.35; cursor:default; }
+.reader-float span { font-size:.8rem; color:var(--text); min-width:58px; text-align:center; direction:ltr; }
 
 /* ---------- لوحة المالكة ---------- */
 .admin-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:18px; }
@@ -227,6 +230,7 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 </svg>
 </button>
 
+<div class="theme-wrap">
 <button class="icon-btn" onclick="toggleSettings()" title="ألوان الموقع" aria-label="ألوان الموقع">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 <circle cx="12" cy="12" r="9"/>
@@ -236,6 +240,16 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 <path d="M12 21c-1.5 0-2-1-2-2s.5-2 2-2h2a2 2 0 0 0 2-2"/>
 </svg>
 </button>
+<div class="settings-panel" id="settingsPanel" hidden>
+<div class="theme-swatches" title="تغيير المظهر">
+<span class="swatch" onclick="setTheme('neutral')" style="background:#EAD0D1;border-color:#965454" title="محايد"></span>
+<span class="swatch" onclick="setTheme('light')" style="background:#FFFFFF;border-color:#111827" title="أبيض"></span>
+<span class="swatch" onclick="setTheme('dark')" style="background:#0B0B0E;border-color:#F9FAFB" title="أسود"></span>
+<span class="swatch" onclick="setTheme('navy')" style="background:#070E21;border-color:#64FFDA" title="كحلي"></span>
+<span class="swatch" onclick="setTheme('black-lavender')" style="background:#0E0B14;border-color:#E9D5FF" title="أسود وبنفسجي"></span>
+</div>
+</div>
+</div>
 
 <button class="icon-btn" onclick="openContinue()" title="متابعة القراءة" aria-label="متابعة القراءة">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -260,25 +274,9 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 </svg>
 </button>
 </div>
-
-<div class="settings-panel" id="settingsPanel" hidden>
-<div class="theme-swatches" title="تغيير المظهر">
-<span class="swatch" onclick="setTheme('neutral')" style="background:#EAD0D1;border-color:#965454" title="محايد"></span>
-<span class="swatch" onclick="setTheme('light')" style="background:#FFFFFF;border-color:#111827" title="أبيض"></span>
-<span class="swatch" onclick="setTheme('dark')" style="background:#0B0B0E;border-color:#F9FAFB" title="أسود"></span>
-<span class="swatch" onclick="setTheme('navy')" style="background:#070E21;border-color:#64FFDA" title="كحلي"></span>
-<span class="swatch" onclick="setTheme('black-lavender')" style="background:#0E0B14;border-color:#E9D5FF" title="أسود وبنفسجي"></span>
-</div>
-</div>
 </header>
 
 <main class="container" id="app"></main>
-
-<!-- علامة نهاية المحتوى: عند الوصول لها تظهر لوحة الترحيب -->
-<div id="pageEnd" style="height:1px;"></div>
-
-<!-- لوحة الترحيب: تظهر فقط عند الوصول لآخر الصفحة (وليس داخل القارئ) ويديرها المالك -->
-<div class="welcome-wrap" id="welcomeWrap" hidden></div>
 
 <div class="modal-backdrop" id="policyModal">
 <div class="modal-box policy-box">
@@ -373,12 +371,11 @@ welcome: null, about: null, policy: null, extraPolicies: []
 let RATINGS = { stats: {}, mine: {} };
 
 let isOwner = false;
-let currentView = { page: "home", manhwaId: null, chapterIndex: null };
+let currentView = { page: "home", manhwaId: null, chapterIndex: null, startPage: 0 };
 let readerMode = "vertical";
 let slideIndex = 0;
 let readerPage = 0;
-let readerTrack = false;
-let restoreTo = null;
+let readerTrack = true;
 let readerObserver = null;
 let endObserver = null;
 let selectedEditId = null;
@@ -388,6 +385,7 @@ let catsOpen = false;
 let heroIndex = 0;
 let heroTimer = null;
 let heroPaused = false;
+let heroAnimating = false;
 let heroDraft = [];
 let ownerOpen = {};
 
@@ -426,16 +424,16 @@ finally { btn.disabled = false; btn.textContent = old; }
 function closeModal(id) { $(id).style.display = "none"; }
 function openModal(id) { $(id).style.display = "flex"; }
 
-/* ---------- الهيدر: قائمة الألوان ---------- */
+/* ---------- الهيدر: قائمة الألوان تفتح تحت زرها مباشرة ---------- */
 function toggleSettings() {
 const p = $("settingsPanel");
 p.hidden = !p.hidden;
 }
 document.addEventListener("click", e => {
-if (!e.target.closest(".navbar")) $("settingsPanel").hidden = true;
+if (!e.target.closest(".theme-wrap")) $("settingsPanel").hidden = true;
 });
 
-/* ---------- لوحة الترحيب: تُبنى من نصوص المالك وتظهر فقط عند نهاية المحتوى ---------- */
+/* ---------- النصوص: الترحيب والنبذة والسياسات ---------- */
 function welcomeText() { return SETTINGS.welcome ?? DEFAULT_WELCOME; }
 function aboutText() { return SETTINGS.about ?? DEFAULT_ABOUT; }
 function policyText() { return SETTINGS.policy ?? DEFAULT_POLICY; }
@@ -443,30 +441,27 @@ function policyText() { return SETTINGS.policy ?? DEFAULT_POLICY; }
 const IG_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>`;
 const TT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.3 4.5 4.6"/></svg>`;
 
-function buildWelcome() {
-const box = $("welcomeWrap");
-if (!box) return;
+/* التذييل ثابت في آخر الصفحة الرئيسية فقط، بدون حركة أو إظهار عند التمرير */
+function footerHTML() {
 const wt = welcomeText().trim();
 const at = aboutText().trim();
 const mainPolicy = policyText().trim();
 const extra = SETTINGS.extraPolicies || [];
-
 const links = [
-mainPolicy ? `<button class="policy-link" onclick="openPolicy(-1)">سياسة الخصوصية</button>` : "",
-...extra.map((p, i) => `<button class="policy-link" onclick="openPolicy(${i})">${esc(p.title)}</button>`)
+mainPolicy ? `<button class="foot-link" onclick="openPolicy(-1)">سياسة الخصوصية</button>` : "",
+...extra.map((p, i) => `<button class="foot-link" onclick="openPolicy(${i})">${esc(p.title)}</button>`)
 ].join("");
 
-box.innerHTML = `
-<section class="welcome-panel">
-${wt ? `<p class="welcome-en">${esc(wt)}</p>` : ""}
-${wt && at ? `<div class="welcome-divider">. ݁₊ ⊹ . ݁ ⟡ ݁ . ⊹ ₊ ݁.</div>` : ""}
-${at ? `<div class="welcome-head">نبذة</div><div class="text-block">${esc(at)}</div>` : ""}
-${links ? `<div class="policy-links">${links}</div>` : ""}
-<div class="social-row">
-<a class="ig-circle" href="https://www.instagram.com/${SOCIAL_HANDLE}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${IG_SVG}</a>
-<a class="ig-circle" href="https://www.tiktok.com/@${SOCIAL_HANDLE}" target="_blank" rel="noopener noreferrer" aria-label="TikTok">${TT_SVG}</a>
+return `
+<footer class="site-foot">
+${wt ? `<p class="foot-en">${esc(wt)}</p>` : ""}
+${at ? `<p class="foot-about">${esc(at)}</p>` : ""}
+${links ? `<div class="foot-links">${links}</div>` : ""}
+<div class="foot-social">
+<a class="foot-ig" href="https://www.instagram.com/${SOCIAL_HANDLE}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${IG_SVG}</a>
+<a class="foot-ig" href="https://www.tiktok.com/@${SOCIAL_HANDLE}" target="_blank" rel="noopener noreferrer" aria-label="TikTok">${TT_SVG}</a>
 </div>
-</section>`;
+</footer>`;
 }
 
 /* i = -1 لسياسة الخصوصية الأساسية، وإلا رقم السياسة الإضافية */
@@ -479,22 +474,6 @@ $("policyTitle").textContent = p.title;
 $("policyText").innerHTML = `<div class="text-block">${esc(p.text)}</div>`;
 openModal("policyModal");
 }
-
-function updateWelcome() {
-const w = $("welcomeWrap"), end = $("pageEnd");
-if (!w || !end) return;
-const inReader = currentView.page === "reader";
-const reached = end.getBoundingClientRect().top <= window.innerHeight - 20;
-w.hidden = inReader || !reached;
-}
-let welcomeQueued = false;
-function queueWelcome() {
-if (welcomeQueued) return;
-welcomeQueued = true;
-requestAnimationFrame(() => { welcomeQueued = false; updateWelcome(); });
-}
-window.addEventListener("scroll", queueWelcome, { passive: true });
-window.addEventListener("resize", queueWelcome);
 
 /* ---------- الصور والملفات ---------- */
 function compressBlob(file, maxW = 800, quality = 0.8) {
@@ -638,7 +617,6 @@ extraPolicies: Array.isArray(s.data.extra_policies) ? s.data.extra_policies : []
 }
 await loadRatings();
 applySettings(SETTINGS);
-buildWelcome();
 }
 
 function applySettings(s) {
@@ -817,30 +795,30 @@ ${body}
 /* ---------- Navigation ---------- */
 function render() {
 cleanupReader();
+stopHero();
 const v = currentView.page;
 if (v === "home") renderHome();
 else if (v === "manhwa") renderManhwa();
 else if (v === "reader") renderReader();
 else if (v === "admin") isOwner ? renderAdmin() : goHome();
 updateProfileBtn();
-queueWelcome();
 }
 
 function goHome() {
-currentView = { page: "home", manhwaId: null, chapterIndex: null };
+currentView = { page: "home", manhwaId: null, chapterIndex: null, startPage: 0 };
 render();
 window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function openManhwa(id) {
 if (!DATA.manhwas.find(x => x.id === id)) return goHome();
-currentView = { page: "manhwa", manhwaId: id, chapterIndex: null };
+currentView = { page: "manhwa", manhwaId: id, chapterIndex: null, startPage: 0 };
 markSeen(id);
 render();
 window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* يفتح الفصل ويحفظه كآخر فصل مقروء. إذا كان نفس الفصل نحتفظ بالصفحة المحفوظة */
+/* يفتح الفصل ويحفظه كآخر فصل مقروء. إذا كان نفس الفصل نكمل من الصفحة المحفوظة */
 function openChapter(manhwaId, idx) {
 const m = DATA.manhwas.find(x => x.id === manhwaId);
 if (!m || !m.chapters[idx]) return;
@@ -850,9 +828,7 @@ const keepPage = prev && prev.chapterIndex === idx ? (prev.page || 0) : 0;
 h[m.id] = { chapterIndex: idx, chapterTitle: m.chapters[idx].title, page: keepPage, updatedAt: Date.now() };
 writeJSON(KEYS.history, h);
 
-currentView = { page: "reader", manhwaId, chapterIndex: idx };
-slideIndex = 0;
-restoreTo = null;
+currentView = { page: "reader", manhwaId, chapterIndex: idx, startPage: keepPage };
 window.scrollTo({ top: 0, behavior: "auto" });
 render();
 }
@@ -886,7 +862,7 @@ function openAdminFor(manhwaId, section) {
 if (!isOwner) return openOwnerAccess();
 if (manhwaId) selectedEditId = manhwaId;
 ownerOpen = { [section]: true };
-currentView = { page: "admin", manhwaId: null, chapterIndex: null };
+currentView = { page: "admin", manhwaId: null, chapterIndex: null, startPage: 0 };
 render();
 setTimeout(() => {
 const el = document.querySelector(`details[data-key="${section}"]`);
@@ -896,7 +872,7 @@ if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 
 function openOwnerAccess() {
 if (isOwner) {
-currentView = { page: "admin", manhwaId: null, chapterIndex: null };
+currentView = { page: "admin", manhwaId: null, chapterIndex: null, startPage: 0 };
 render();
 return;
 }
@@ -922,7 +898,7 @@ $("ownerPassInput").value = "";
 setOwnerUI(true);
 closeModal("loginModal");
 await fetchAll();
-currentView = { page: "admin", manhwaId: null, chapterIndex: null };
+currentView = { page: "admin", manhwaId: null, chapterIndex: null, startPage: 0 };
 render();
 }
 
@@ -995,10 +971,11 @@ ${ratingBadge(m.id)}
 </div>`;
 }
 
-/* ---------- البوستر: كروت بنفس تصميم بطاقات الصفحة، تنزلق باتجاه واحد كل 5 ثواني ---------- */
+/* ---------- البوستر ----------
+الترتيب داخل الشريط: [نسخة الأخير] + الكروت + [نسخة الأول]
+حتى يظهر كرت على كل جانب من الكرت الوسطي. الحركة باتجاه واحد فقط. */
 const HERO_COUNT = 5;
 const HERO_INTERVAL = 5000;
-let heroAnimating = false;
 
 function lastChapterAt(m) {
 return m.chapters.reduce((mx, c) => Math.max(mx, c.created || 0), 0);
@@ -1012,12 +989,15 @@ if (picked.length) return picked.slice(0, 10);
 return [...DATA.manhwas].sort((a, b) => lastChapterAt(b) - lastChapterAt(a)).slice(0, n);
 }
 
-function heroCardHTML(w, idx) {
+/* pos = موقع الكرت داخل الشريط، idx = رقمه الحقيقي */
+function heroCardHTML(w, pos, idx) {
+const img = esc(w.cover);
 return `
-<div class="hero-item" data-id="${w.id}" data-index="${idx}">
-<div class="manhwa-card">
+<div class="hero-item" data-pos="${pos}" data-index="${idx}" data-id="${w.id}">
+<div class="hero-glow" style="background-image:url('${img}')"></div>
+<div class="hero-card">
 <div class="card-cover">
-<img src="${w.cover}" alt="${esc(displayTitle(w))}" loading="lazy" />
+<img src="${img}" alt="${esc(displayTitle(w))}" loading="lazy" />
 ${ratingBadge(w.id)}
 </div>
 <div class="manhwa-card-body">
@@ -1032,16 +1012,19 @@ function renderHero() {
 const works = latestWorks();
 if (!works.length) return "";
 heroIndex = 0;
-const cards = works.map((w, i) => heroCardHTML(w, i)).join("");
-/* نسخة من أول كرت في النهاية، لتكون الحركة مستمرة بدون فراغ */
-const clone = works.length > 1 ? heroCardHTML(works[0], 0) : "";
+const n = works.length;
+const items = [
+heroCardHTML(works[n - 1], 0, n - 1),
+...works.map((w, i) => heroCardHTML(w, i + 1, i)),
+heroCardHTML(works[0], n + 1, 0)
+].join("");
 const dots = works.map((_, i) =>
 `<button class="hero-dot ${i === 0 ? "active" : ""}" data-dot="${i}" aria-label="العمل ${i + 1}"></button>`
 ).join("");
 return `
 <section class="hero">
 <div class="hero-stage" id="heroStage">
-<div class="hero-track" id="heroTrack">${cards}${clone}</div>
+<div class="hero-track" id="heroTrack">${items}</div>
 </div>
 <div class="hero-dots" id="heroDots">${dots}</div>
 </section>`;
@@ -1049,7 +1032,7 @@ return `
 
 function heroCount() {
 const track = $("heroTrack");
-return track ? track.children.length - 1 : 0;
+return track ? Math.max(0, track.children.length - 2) : 0;
 }
 
 /* المسافة بين كرت وآخر: عرض الكرت + الفراغ */
@@ -1060,11 +1043,12 @@ const gap = parseFloat(getComputedStyle(track).columnGap) || 16;
 return track.children[0].offsetWidth + gap;
 }
 
+/* الكرت رقم heroIndex يصير في المنتصف */
 function moveHero(animate) {
 const track = $("heroTrack");
 if (!track) return;
 if (!animate) track.style.transition = "none";
-track.style.transform = `translate3d(${-heroIndex * heroStep()}px, 0, 0)`;
+track.style.transform = `translate3d(${-(heroIndex + 1) * heroStep()}px, 0, 0)`;
 if (!animate) {
 void track.offsetWidth;
 track.style.transition = "";
@@ -1072,32 +1056,38 @@ track.style.transition = "";
 }
 
 function setHeroActive(k) {
+const n = heroCount();
 document.querySelectorAll("#heroTrack .hero-item").forEach(el =>
-el.classList.toggle("is-active", Number(el.dataset.index) === k));
-document.querySelectorAll("#heroDots .hero-dot").forEach((d, i) => d.classList.toggle("active", i === k));
+el.classList.toggle("is-active", Number(el.dataset.pos) === k + 1));
+document.querySelectorAll("#heroDots .hero-dot").forEach((d, i) =>
+d.classList.toggle("active", n > 0 && i === k % n));
 }
-
-function positionHero() { moveHero(false); }
 
 function showHero(i) {
 const n = heroCount();
 if (n < 1) return;
 if (i >= n) {
-/* وصلنا لآخر كرت: ننزلق لنسخة الكرت الأول، ثم نرجع للبداية بدون حركة */
+/* آخر كرت: ننزلق لنسخة الأول ثم نرجع للبداية بدون حركة */
 heroIndex = n;
 heroAnimating = true;
-setHeroActive(0);
+setHeroActive(n);
 moveHero(true);
 const track = $("heroTrack");
-const onEnd = e => {
-if (e.target !== track || e.propertyName !== "transform") return;
-track.removeEventListener("transitionend", onEnd);
+const finish = () => {
 if (heroIndex !== n) return;
 heroIndex = 0;
 moveHero(false);
+setHeroActive(0);
 heroAnimating = false;
 };
+const onEnd = e => {
+if (e.target !== track || e.propertyName !== "transform") return;
+track.removeEventListener("transitionend", onEnd);
+finish();
+};
 track.addEventListener("transitionend", onEnd);
+/* احتياط إذا لم يصل حدث الانتهاء (مثلاً الشريط مخفي) */
+setTimeout(() => { track.removeEventListener("transitionend", onEnd); finish(); }, 900);
 return;
 }
 heroAnimating = false;
@@ -1144,7 +1134,7 @@ document.addEventListener("mouseout", e => {
 if (e.target.closest("#heroStage")) heroPaused = false;
 });
 
-window.addEventListener("resize", () => positionHero());
+window.addEventListener("resize", () => moveHero(false));
 
 /* ---------- الأعلى تقييماً ---------- */
 function starsText(avg) {
@@ -1184,7 +1174,6 @@ return `<div class="owner-bar"><button class="btn secondary" onclick="openAdminF
 }
 
 function renderHome() {
-stopHero();
 $("app").innerHTML = `
 ${ownerBarHTML("hero", "تعديل البوستر")}
 ${renderHero()}
@@ -1196,23 +1185,24 @@ value="${esc(filters.search)}" oninput="filters.search=this.value; renderResults
 <h2 class="section-title">أحدث الفصول المضافة</h2>
 <div id="latestArea"></div>
 <h2 class="section-title">الأعلى تقييماً</h2>
-<div id="topArea"></div>`;
+<div id="topArea"></div>
+${footerHTML()}`;
 
 const stage = $("heroStage");
 if (stage) {
 let sx = 0;
 stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
 stage.addEventListener("touchend", e => {
+/* الحركة باتجاه واحد فقط: السحب لليسار يعني الكرت التالي */
 const dx = e.changedTouches[0].clientX - sx;
-if (Math.abs(dx) > 40) { showHero(heroIndex + (dx < 0 ? 1 : -1)); startHero(); }
+if (dx < -40) { showHero(heroIndex + 1); startHero(); }
 }, { passive: true });
 }
 
 renderTop();
 renderResults();
 renderLatest();
-requestAnimationFrame(() => { positionHero(); queueWelcome(); });
-startHero();
+requestAnimationFrame(() => { moveHero(false); startHero(); });
 }
 
 function renderResults() {
@@ -1271,7 +1261,6 @@ btn.textContent = t.classList.contains("clamped") ? "المزيد" : "إخفاء
 }
 
 function renderManhwa() {
-stopHero();
 const m = DATA.manhwas.find(x => x.id === currentView.manhwaId);
 if (!m) return goHome();
 const following = !!loadFollows()[m.id];
@@ -1280,6 +1269,7 @@ const hasSaved = saved && m.chapters[saved.chapterIndex];
 const storyLong = (m.story || "").length > 160;
 const avg = RATINGS.stats[m.id] ? RATINGS.stats[m.id].avg : "—";
 
+/* متابعة القراءة تفتح الفصل وتوصل مباشرة لنفس الصفحة المحفوظة */
 const startBtn = !m.chapters.length ? "" : hasSaved
 ? `<button class="btn start-btn" onclick="openChapter('${m.id}', ${saved.chapterIndex})">
 متابعة القراءة<small>${esc(m.chapters[saved.chapterIndex].title)} • صفحة ${(saved.page || 0) + 1}</small>
@@ -1359,8 +1349,68 @@ if (readerObserver) { readerObserver.disconnect(); readerObserver = null; }
 if (endObserver) { endObserver.disconnect(); endObserver = null; }
 }
 
+function readerImgs() {
+return [...document.querySelectorAll("#readerPages img")];
+}
+
+function readerCurrent() {
+return readerMode === "horizontal" ? slideIndex : readerPage;
+}
+
+/* يحدّث العداد وأزرار السابقة والتالية، ونهاية الفصل في الوضع الأفقي */
+function updateReaderUI() {
+const imgs = readerImgs();
+const total = imgs.length;
+const cur = readerCurrent();
+imgs.forEach((img, i) => img.classList.toggle("current-slide", i === slideIndex));
+const c = $("pageCounter");
+if (c) c.textContent = `${cur + 1} / ${total}`;
+const prev = $("pagePrev"), next = $("pageNext");
+if (prev) prev.disabled = cur <= 0;
+if (next) next.disabled = cur >= total - 1;
+if (readerMode === "horizontal" && $("readerEnd")) $("readerEnd").hidden = slideIndex !== total - 1;
+}
+
+/* ينتقل لصفحة معينة في الوضعين، وينتظر تحميل الصور اللي قبلها عشان يكون الموضع دقيق */
+function jumpToPage(p) {
+const imgs = readerImgs();
+if (!imgs.length) return Promise.resolve();
+p = Math.max(0, Math.min(p, imgs.length - 1));
+
+if (readerMode === "horizontal") {
+slideIndex = p;
+readerPage = p;
+updateReaderUI();
+savePage(p);
+return Promise.resolve();
+}
+
+const above = imgs.slice(0, p + 1);
+const waits = above.map(im => {
+im.loading = "eager";
+if (im.complete) return Promise.resolve();
+return new Promise(r => {
+im.addEventListener("load", r, { once: true });
+im.addEventListener("error", r, { once: true });
+});
+});
+const timeout = new Promise(r => setTimeout(r, 6000));
+
+return Promise.race([Promise.all(waits), timeout]).then(() => {
+imgs[p].scrollIntoView({ behavior: "auto", block: "start" });
+readerPage = p;
+slideIndex = p;
+updateReaderUI();
+savePage(p);
+});
+}
+
+function changePage(delta) {
+readerTrack = true;
+jumpToPage(readerCurrent() + delta);
+}
+
 function renderReader() {
-stopHero();
 const m = DATA.manhwas.find(x => x.id === currentView.manhwaId);
 if (!m) return goHome();
 const idx = currentView.chapterIndex;
@@ -1368,26 +1418,17 @@ const ch = m.chapters[idx];
 if (!ch) return openManhwa(m.id);
 const key = chapterKey(m.id, idx);
 const total = ch.pages.length;
-
-const saved = loadHistory()[m.id];
-const sameChapter = saved && saved.chapterIndex === idx;
-const needsResume = restoreTo == null && !!sameChapter && saved.page > 0;
-
-const startPage = restoreTo != null ? restoreTo : 0;
-readerPage = restoreTo != null ? restoreTo : (needsResume ? saved.page : 0);
-slideIndex = startPage;
-const startTracking = restoreTo != null || !needsResume;
+const startPage = Math.max(0, Math.min(currentView.startPage || 0, total - 1));
 
 const navBtns = `
 ${idx > 0 ? `<button class="btn secondary" onclick="openChapter('${m.id}', ${idx - 1})">الفصل السابق</button>` : ""}
 ${idx < m.chapters.length - 1 ? `<button class="btn" onclick="openChapter('${m.id}', ${idx + 1})">الفصل التالي</button>` : ""}`;
 
-const resumeLabel = needsResume ? saved.page + 1 : 1;
-
 const ownerChapterBtn = isOwner
 ? `<button class="btn secondary" onclick="openAdminFor('${m.id}', 'append')">✎ تعديل صفحات الفصل</button>`
 : "";
 
+/* عند الرجوع لفصل محفوظ نحمّل الصور عادي، والصفحات تُحمَّل تلقائياً عند الانتقال */
 $("app").innerHTML = `
 <div class="reader-shell">
 <div class="reader-bar">
@@ -1396,6 +1437,7 @@ $("app").innerHTML = `
 <button class="btn" onclick="toggleMode()">
 ${readerMode === "vertical" ? "التبديل إلى: قراءة أفقية" : "التبديل إلى: تمرير عمودي"}
 </button>
+<button class="btn secondary" onclick="jumpToPage(0)">من البداية</button>
 ${ownerChapterBtn}
 </div>
 <div style="display:flex; gap:8px; flex-wrap:wrap;">${navBtns}</div>
@@ -1405,17 +1447,12 @@ ${ownerChapterBtn}
 </div>
 <div class="reader-pages ${readerMode}" id="readerPages">
 ${ch.pages.map((src, i) => `
-<img src="${esc(src)}" loading="lazy" class="${readerMode === "horizontal" && i === slideIndex ? "current-slide" : ""}" />`).join("")}
+<img src="${esc(src)}" loading="lazy" class="${readerMode === "horizontal" && i === startPage ? "current-slide" : ""}" />`).join("")}
 </div>
 <div id="readerEndSentinel" style="height:1px;"></div>
 <div class="reader-end" id="readerEnd" hidden>
 <p>نهاية الفصل</p>
 <div class="reader-end-btns">${navBtns}</div>
-</div>
-<div class="slide-nav">
-<button class="btn" onclick="changeSlide(-1, ${total})">الصفحة السابقة</button>
-<span id="slideCounter">${slideIndex + 1} / ${total}</span>
-<button class="btn" onclick="changeSlide(1, ${total})">الصفحة التالية</button>
 </div>
 
 <div class="chapters-panel" style="margin-top:24px;">
@@ -1438,51 +1475,44 @@ style="width:100%; background:var(--surface-2); color:var(--text); border:1px so
 </div>
 </div>
 
-<div class="resume-pill" id="resumePill" ${startTracking ? "hidden" : ""}>
-<button class="go" onclick="resumeFrom()">تابع من الصفحة ${resumeLabel}</button>
-<button class="restart" onclick="restartChapter()">من البداية</button>
+<div class="reader-float">
+<button id="pagePrev" onclick="changePage(-1)">السابقة</button>
+<span id="pageCounter"></span>
+<button id="pageNext" onclick="changePage(1)">التالية</button>
 </div>`;
 
+readerPage = startPage;
+slideIndex = startPage;
 setupComments(key);
-setupReaderTracking(startTracking, restoreTo);
-restoreTo = null;
+setupReaderTracking();
+
+if (readerMode === "horizontal") {
+updateReaderUI();
+} else if (startPage > 0) {
+/* نرجع للصفحة المحفوظة، ونحفظ الحركة بعد ما تنتهي */
+readerTrack = false;
+jumpToPage(startPage).then(() => { readerTrack = true; });
+} else {
+readerTrack = true;
+updateReaderUI();
+}
 }
 
-function setupReaderTracking(startTracking, scrollTo) {
-readerTrack = startTracking;
-const imgs = [...document.querySelectorAll("#readerPages img")];
-
+function setupReaderTracking() {
+const imgs = readerImgs();
 if (readerMode === "vertical") {
-if (scrollTo != null && imgs[scrollTo]) imgs[scrollTo].scrollIntoView({ block: "start" });
 readerObserver = new IntersectionObserver(entries => {
 entries.forEach(en => {
 if (en.isIntersecting && readerTrack) savePage(imgs.indexOf(en.target));
 });
 }, { rootMargin: "-45% 0px -45% 0px" });
 imgs.forEach(img => readerObserver.observe(img));
-} else {
-updateSlideView();
 }
 
 endObserver = new IntersectionObserver(entries => {
-if (readerMode === "vertical") $("readerEnd").hidden = !entries[0].isIntersecting;
+if (readerMode === "vertical" && $("readerEnd")) $("readerEnd").hidden = !entries[0].isIntersecting;
 });
 endObserver.observe($("readerEndSentinel"));
-
-if (!startTracking) {
-setTimeout(() => {
-if (currentView.page === "reader" && !readerTrack) {
-window.addEventListener("scroll", onReaderScroll, { once: true, passive: true });
-}
-}, 800);
-}
-}
-
-/* إذا بدأ القارئ يقرأ بنفسه نلغي عرض زر "تابع من الصفحة" ونبدأ الحفظ */
-function onReaderScroll() {
-if (currentView.page !== "reader") return;
-readerTrack = true;
-$("resumePill").hidden = true;
 }
 
 function savePage(p) {
@@ -1500,57 +1530,13 @@ page: p,
 updatedAt: Date.now()
 };
 writeJSON(KEYS.history, h);
-}
-
-function resumeFrom() {
-readerTrack = true;
-$("resumePill").hidden = true;
-const p = readerPage;
-if (readerMode === "horizontal") {
-slideIndex = p;
-updateSlideView();
-} else {
-const imgs = document.querySelectorAll("#readerPages img");
-if (imgs[p]) imgs[p].scrollIntoView({ behavior: "smooth", block: "start" });
-}
-savePage(p);
-}
-
-function restartChapter() {
-readerTrack = true;
-$("resumePill").hidden = true;
-slideIndex = 0;
-if (readerMode === "horizontal") {
-updateSlideView();
-} else {
-$("readerPages").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-savePage(0);
+updateReaderUI();
 }
 
 function toggleMode() {
-const p = readerPage;
+currentView.startPage = readerCurrent();
 readerMode = readerMode === "vertical" ? "horizontal" : "vertical";
-restoreTo = p;
 render();
-}
-
-function updateSlideView() {
-const imgs = [...document.querySelectorAll("#readerPages img")];
-const last = imgs.length - 1;
-imgs.forEach((img, i) => img.classList.toggle("current-slide", i === slideIndex));
-const c = $("slideCounter");
-if (c) c.textContent = `${slideIndex + 1} / ${imgs.length}`;
-if (readerMode === "horizontal") $("readerEnd").hidden = slideIndex !== last;
-}
-
-function changeSlide(delta, total) {
-readerTrack = true;
-$("resumePill").hidden = true;
-slideIndex = (slideIndex + delta + total) % total;
-updateSlideView();
-savePage(slideIndex);
-window.scrollTo({ top: 70, behavior: "smooth" });
 }
 
 /* ---------- لوحة المالكة ---------- */
@@ -1580,7 +1566,6 @@ return [...form.querySelectorAll('input[name="genre"]:checked')].map(i => i.valu
 }
 
 function renderAdmin() {
-stopHero();
 const s = SETTINGS;
 const editing = DATA.manhwas.find(m => m.id === selectedEditId) || DATA.manhwas[0];
 selectedEditId = editing ? editing.id : null;
@@ -1588,7 +1573,10 @@ selectedEditId = editing ? editing.id : null;
 const opts = (list, sel) => list.map(x => `<option value="${esc(x)}" ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
 const manhwaOpts = sel => DATA.manhwas.map(m => `<option value="${m.id}" ${m.id === sel ? "selected" : ""}>${esc(displayTitle(m))}</option>`).join("");
 
-heroDraft = (s.heroIds || []).map(String).filter(id => DATA.manhwas.some(m => String(m.id) === id));
+/* إذا ما اختارتي بوسترات، المعروض الحالي (الأحدث) يظهر في القائمة عشان تقدرين تحذفين منه */
+heroDraft = (s.heroIds || []).length
+? s.heroIds.map(String).filter(id => DATA.manhwas.some(m => String(m.id) === id))
+: latestWorks().map(w => String(w.id));
 
 const settingsBody = `
 <form onsubmit="updateSiteSettings(event)" class="form-grid">
@@ -1614,13 +1602,13 @@ const contentBody = `
 const extra = s.extraPolicies || [];
 const policiesBody = `
 <p class="muted" style="font-size:.85rem;">
-كل سياسة تظهر كزر في لوحة الترحيب أسفل الموقع. الترتيب يحدد ترتيب الأزرار.
+كل سياسة تظهر كرابط صغير في آخر الصفحة الرئيسية. الترتيب يحدد ترتيب الروابط.
 </p>
 ${extra.map((p, i) => `
 <div class="manage-block">
 <form onsubmit="saveExtraPolicy(event, ${i})" class="form-grid">
 <div class="field"><label>عنوان السياسة</label><input name="t" value="${esc(p.title)}" required /></div>
-<div class="field" style="grid-column:1/-1;"><label>النص (امسحيه ليختفي الزر)</label>
+<div class="field" style="grid-column:1/-1;"><label>النص (امسحيه ليختفي الرابط)</label>
 <textarea name="x" rows="6">${esc(p.text)}</textarea></div>
 <div style="grid-column:1/-1; display:flex; gap:6px; flex-wrap:wrap;">
 <button class="btn" type="submit">حفظ</button>
@@ -1725,7 +1713,7 @@ ${m.chapters.map((ch, idx) => `
 
 const heroBody = `
 <p class="muted" style="font-size:.85rem; margin-bottom:10px;">
-اختاري الأعمال للبوستر ورتّبيها بالأسهم. إذا لم تختاري أي عمل، يعرض البوستر الأحدث حسب آخر فصل مضاف تلقائياً.
+الأعمال الظاهرة هنا هي بوسترات الشريط. ترتيبها بالأسهم، وحذفها بزر "حذف". إذا حذفتي كل البوسترات يرجع الشريط يعرض الأحدث تلقائياً.
 </p>
 <div id="heroPicker"></div>`;
 
@@ -1745,7 +1733,7 @@ $("app").innerHTML = `
 </div>
 </div>
 
-${sec("hero", "1. البوستر الرئيسي", heroBody)}
+${sec("hero", "1. البوسترات الرئيسية", heroBody)}
 ${sec("content", "2. الترحيب والنبذة وسياسة الخصوصية", contentBody)}
 ${sec("policies", "3. السياسات الإضافية", policiesBody)}
 ${sec("settings", "4. إعدادات الاسم والخطوط", settingsBody)}
@@ -1833,7 +1821,7 @@ renderAdmin();
 });
 }
 
-/* ---------- اختيار البوستر (مع الترتيب) ---------- */
+/* ---------- اختيار البوسترات (مع الترتيب والحذف) ---------- */
 function renderHeroPicker() {
 const box = $("heroPicker");
 if (!box) return;
@@ -1842,17 +1830,17 @@ const picked = heroDraft.map(byId).filter(Boolean);
 const rest = DATA.manhwas.filter(m => !heroDraft.includes(String(m.id)));
 
 box.innerHTML = `
-<p class="muted" style="font-size:.82rem; margin-bottom:4px;">المختارة (الأول يظهر أولاً):</p>
+<p class="muted" style="font-size:.82rem; margin-bottom:4px;">البوسترات الحالية (الأول يظهر أولاً):</p>
 ${picked.length ? picked.map((m, i) => `
 <div class="list-row">
 <span>${i + 1}. ${esc(displayTitle(m))}</span>
-<span style="display:flex; gap:4px;">
+<span style="display:flex; gap:4px; flex-wrap:wrap;">
 <button class="btn secondary" onclick="moveHero('${m.id}', -1)" ${i === 0 ? "disabled" : ""}>↑</button>
 <button class="btn secondary" onclick="moveHero('${m.id}', 1)" ${i === picked.length - 1 ? "disabled" : ""}>↓</button>
-<button class="btn danger" onclick="removeHero('${m.id}')">✕</button>
+<button class="btn danger" onclick="removeHero('${m.id}')">حذف</button>
 </span>
 </div>`).join("")
-: `<p class="empty">لا توجد أعمال مختارة، والبوستر يعرض الأحدث تلقائياً.</p>`}
+: `<p class="empty">لا توجد بوسترات. أضيفي من القائمة بالأسفل.</p>`}
 
 ${rest.length ? `<p class="muted" style="font-size:.82rem; margin:12px 0 4px;">أعمال أخرى:</p>` : ""}
 ${rest.map(m => `
@@ -1862,7 +1850,7 @@ ${rest.map(m => `
 </div>`).join("")}
 
 <div style="margin-top:14px;">
-<button class="btn" onclick="saveHeroPick()">حفظ البوستر</button>
+<button class="btn" onclick="saveHeroPick()">حفظ البوسترات</button>
 </div>`;
 }
 
@@ -1895,7 +1883,7 @@ hero_ids: heroDraft
 });
 if (error) throw error;
 await fetchAll();
-alert(heroDraft.length ? "تم حفظ البوستر." : "لا توجد أعمال محددة، سيعرض البوستر الأحدث تلقائياً.");
+alert(heroDraft.length ? "تم حفظ البوسترات." : "لا توجد بوسترات محددة، سيعرض الشريط الأحدث تلقائياً.");
 renderAdmin();
 } catch (err) {
 alert("حدث خطأ: " + (err.message || err));
@@ -2198,10 +2186,11 @@ ${c.image_url ? `<img src="${esc(c.image_url)}" style="max-width:100%; border-ra
 
 async function setupComments(key) {
 const user = await getReaderUser();
-$("commentAuth").innerHTML = user
+const auth = $("commentAuth");
+if (auth) auth.innerHTML = user
 ? `<p class="muted" style="font-size:.85rem;">التعليق باسم: ${esc(displayName(user))}</p>`
 : `<p class="muted" style="font-size:.85rem;">التعليق يتطلب تسجيل الدخول من "حسابي" أعلى الصفحة.</p>`;
-$("commentForm").style.display = user ? "block" : "none";
+if ($("commentForm")) $("commentForm").style.display = user ? "block" : "none";
 renderChapterComments(key);
 }
 
@@ -2305,7 +2294,6 @@ renderProfile();
 
 /* ---------- بدء التشغيل ---------- */
 setTheme(localStorage.getItem(KEYS.theme) || "neutral");
-buildWelcome();
 (async () => {
 try { await fetchAll(); }
 catch (e) { console.error("تعذر جلب البيانات:", e); }
