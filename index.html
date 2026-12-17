@@ -222,7 +222,7 @@ border:1px solid var(--border); border-radius:8px; margin-top:8px; gap:10px; fle
 <body oncontextmenu="return false;">
 
 <header class="navbar" id="navbar">
-<div class="brand" id="siteBrand" onclick="goHome()">❤</div>
+<div class="brand" id="siteBrand" onclick="goHome()">♡</div>
 
 <div class="nav-actions">
 <button class="icon-btn" onclick="goHome()" title="الرئيسية" aria-label="الرئيسية">
@@ -364,7 +364,7 @@ const DEFAULT_POLICY = "آخر تحديث: 17 ديسمبر 2026\n\nتعليما�
 
 let DATA = { categories: [], categoryRows: [], manhwas: [] };
 let SETTINGS = {
-siteName: "❤", fontAr: "Cairo", fontEn: "Poppins", heroIds: [],
+siteName: "♡", fontAr: "Cairo", fontEn: "Poppins", heroIds: [],
 welcome: null, about: null, policy: null, extraPolicies: []
 };
 let RATINGS = { stats: {}, mine: {} };
@@ -836,7 +836,7 @@ render();
 function setOwnerUI(on) {
 isOwner = on;
 const btn = $("ownerBtn");
-btn.title = on ? "إدارة الموقع" : "لوحة المالكة";
+btn.title = on ? "إدارة الموقع" : "لوحة المالك";
 btn.setAttribute("aria-label", btn.title);
 }
 
@@ -846,7 +846,7 @@ const { data } = await sb.from("owners").select("user_id").eq("user_id", user.id
 return !!data;
 }
 
-/* الجلسة تُحفظ في المتصفح، فتبقى صلاحية المالكة بعد إعادة فتح الموقع */
+/* الجلسة تُحفظ في المتصفح، فتبقى صلاحية المالك بعد إعادة فتح الموقع */
 async function initAuth() {
 if (!sb) return;
 const { data } = await sb.auth.getSession();
@@ -856,7 +856,7 @@ else localStorage.removeItem(KEYS.user);
 setOwnerUI(await isOwnerUser(u));
 }
 
-/* يفتح لوحة المالكة على قسم معين، مثلاً تعديل عمل معين من صفحته */
+/* يفتح لوحة المالك على قسم معين، مثلاً تعديل عمل معين من صفحته */
 function openAdminFor(manhwaId, section) {
 if (!isOwner) return openOwnerAccess();
 if (manhwaId) selectedEditId = manhwaId;
